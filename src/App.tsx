@@ -146,7 +146,7 @@ export default function App() {
           </button>
         </span>
       </header>
-      {status === "loading" && (
+      {status === "loading" && !settings && (
         <section className="panel">
           <p className="eyebrow">PREPARING YOUR WORLD</p>
           <h2>Almost airborne.</h2>
