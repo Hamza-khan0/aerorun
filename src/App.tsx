@@ -6,13 +6,14 @@ import {
   type ReactNode,
 } from "react";
 import { GameCanvas, type Metrics } from "./game/rendering/GameCanvas";
-import { controls, keys, type Action } from "./game/input/controls";
+import { controls, keys } from "./game/input/controls";
 import type { Quality } from "./game/config";
 import "./index.css";
 import { DrivingSettings } from "./ui/DrivingSettings";
 import { DrivingSound } from "./game/audio/DrivingSound";
 import { drivingAudio } from "./game/audio/engine";
 import { useDrivingSettings } from "./game/settings/settings";
+import { HybridControls } from "./ui/HybridControls";
 import { DrivingHud } from "./ui/DrivingHud";
 import { recovery } from "./game/vehicle/state";
 type Status = "loading" | "menu" | "playing" | "paused" | "error";
@@ -30,35 +31,6 @@ class Boundary extends Component<
   render() {
     return this.state.failed ? null : this.props.children;
   }
-}
-function Touch({ action, children }: { action: Action; children: ReactNode }) {
-  const [held, setHeld] = useState(false);
-  return (
-    <button
-      aria-label={action}
-      data-held={held}
-      className={`touch ${action}`}
-      onPointerDown={(e) => {
-        setHeld(true);
-        e.currentTarget.setPointerCapture(e.pointerId);
-        controls.set(`touch-${e.pointerId}`, action, true);
-      }}
-      onPointerUp={(e) => {
-        setHeld(false);
-        controls.set(`touch-${e.pointerId}`, action, false);
-      }}
-      onPointerCancel={(e) => {
-        setHeld(false);
-        controls.set(`touch-${e.pointerId}`, action, false);
-      }}
-      onLostPointerCapture={(e) => {
-        setHeld(false);
-        controls.set(`touch-${e.pointerId}`, action, false);
-      }}
-    >
-      {children}
-    </button>
-  );
 }
 export default function App() {
   const preferences = useDrivingSettings();
@@ -132,7 +104,7 @@ export default function App() {
             setStatus("menu");
           }}
         >
-          <strong className="mark">↗</strong> AERORUN <small>ARCADE / 03</small>
+          <strong className="mark">↗</strong> AERORUN <small>HYBRID / 04</small>
         </a>
         <span>
           <i /> LOCAL SESSION{" "}
@@ -187,9 +159,7 @@ export default function App() {
             {status === "paused" ? "RESUME SESSION" : "ENTER TEST WORLD"}{" "}
             <b>↗</b>
           </button>
-          <p className="note">
-            PHASE 03 · DRIFT / BOOST / JUMP · FLIGHT IN PHASE 04
-          </p>
+          <p className="note">PHASE 04 · DRIVE / TRANSFORM / FLY</p>
         </section>
       )}
       {settings && (
@@ -230,7 +200,7 @@ export default function App() {
           <DrivingHud />
           <div className="session">
             <i />
-            FREE DRIVE<small>VALLEY PLAYGROUND / 03</small>
+            FREE DRIVE<small>VALLEY AIRSPACE / 04</small>
           </div>
           <button
             className="pause"
@@ -240,29 +210,14 @@ export default function App() {
             Ⅱ
           </button>
           <div className="help">
-            W DRIVE · S REVERSE · SPACE BRAKE · SHIFT DRIFT · N NITRO · J JUMP
+            F FLY / LAND · U/O CLIMB / DESCEND · A/D TURN · N NITRO
           </div>
-          <div className="arcade-actions">
-            <Touch action="handbrake">DRIFT</Touch>
-            <Touch action="boost">NITRO</Touch>
-            <Touch action="jump">JUMP ↑</Touch>
-          </div>
-          <div className="touches">
-            <div>
-              <Touch action="left">←</Touch>
-              <Touch action="right">→</Touch>
-            </div>
-            <div>
-              <Touch action="reverse">REV ↓</Touch>
-              <Touch action="brake">BRAKE</Touch>
-              <Touch action="accelerate">GO ↑</Touch>
-            </div>
-          </div>
+          <HybridControls />
         </>
       )}
       <footer>
         <div className="caption">
-          03 / VALLEY PLAYGROUND<small>FIND YOUR LINE</small>
+          04 / VALLEY AIRSPACE<small>FIND YOUR LINE</small>
         </div>
         <div className="metrics">
           <i />

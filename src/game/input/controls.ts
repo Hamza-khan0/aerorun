@@ -11,7 +11,9 @@ export type Action =
   | "pitchUp"
   | "pitchDown"
   | "rollLeft"
-  | "rollRight";
+  | "rollRight"
+  | "ascend"
+  | "descend";
 export interface ControlFrame {
   steer: number;
   throttle: number;
@@ -23,11 +25,20 @@ export interface ControlFrame {
   pitch: number;
   roll: number;
   transform: boolean;
+  ascend: number;
+  descend: number;
 }
 const sources = new Map<string, Set<Action>>();
+const pulses = new Set<Action>();
 export const controls = {
   set(source: string, action: Action, held: boolean) {
     const values = sources.get(source) ?? new Set<Action>();
+    if (
+      held &&
+      !values.has(action) &&
+      (action === "action" || action === "jump")
+    )
+      pulses.add(action);
     if (held) values.add(action);
     else values.delete(action);
     if (values.size) sources.set(source, values);
@@ -35,6 +46,12 @@ export const controls = {
   },
   clear() {
     sources.clear();
+    pulses.clear();
+  },
+  sample(): ControlFrame {
+    const frame = this.read();
+    pulses.clear();
+    return frame;
   },
   read(): ControlFrame {
     const held = (a: Action) => {
@@ -48,10 +65,12 @@ export const controls = {
       reverse: Number(held("reverse")),
       handbrake: Number(held("handbrake")),
       boost: held("boost"),
-      jump: held("jump"),
+      jump: held("jump") || pulses.has("jump"),
       pitch: Number(held("pitchUp")) - Number(held("pitchDown")),
       roll: Number(held("rollRight")) - Number(held("rollLeft")),
-      transform: held("action"),
+      transform: held("action") || pulses.has("action"),
+      ascend: Number(held("ascend")),
+      descend: Number(held("descend")),
     };
   },
 };
@@ -73,4 +92,7 @@ export const keys: Record<string, Action> = {
   KeyK: "pitchUp",
   KeyQ: "rollLeft",
   KeyE: "rollRight",
+  KeyF: "action",
+  KeyU: "ascend",
+  KeyO: "descend",
 };

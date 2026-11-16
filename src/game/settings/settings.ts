@@ -6,6 +6,9 @@ export const drivingSettings = {
   shake: 0.35,
   volume: 0.3,
   leftHanded: false,
+  autoLevel: true,
+  altitudeHold: true,
+  landingAssist: true,
 };
 let snapshot = { ...drivingSettings };
 const listeners = new Set<() => void>();
@@ -31,6 +34,9 @@ try {
         );
     }
     drivingSettings.leftHanded = saved.leftHanded === true;
+    for (const key of ["autoLevel", "altitudeHold", "landingAssist"] as const) {
+      if (typeof saved[key] === "boolean") drivingSettings[key] = saved[key];
+    }
     snapshot = { ...drivingSettings };
   }
 } catch {

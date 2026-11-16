@@ -37,6 +37,27 @@ export function DrivingSettings() {
         Swap control sides
       </label>
       <p className="setting-help">
+        Fly / Land: F. Climb / descend: U/O. Thrust: W. Airbrake: Space. Turn:
+        A/D. Pitch: I/K. Roll: Q/E. Touch flight controls switch automatically.
+        Basic flight stays available when assist energy is empty.
+      </p>
+      {(
+        [
+          ["autoLevel", "Flight auto-level"],
+          ["altitudeHold", "Altitude hold"],
+          ["landingAssist", "Landing assistance"],
+        ] as const
+      ).map(([key, label]) => (
+        <label key={key} className="check-setting">
+          <input
+            type="checkbox"
+            checked={s[key]}
+            onChange={(e) => setDrivingSetting(key, e.target.checked)}
+          />
+          {label}
+        </label>
+      ))}
+      <p className="setting-help">
         Hold DRIFT + steer above 18 km/h. NITRO + GO uses energy. Tap JUMP on
         the ground. In the air, GO / REV tilt the nose; arrows turn. Keyboard:
         Shift drift, N nitro, J jump, I/K pitch, Q/E roll.

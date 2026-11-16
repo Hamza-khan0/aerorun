@@ -5,6 +5,7 @@ let context: AudioContext | null = null,
   engineGain: GainNode | null = null,
   master: GainNode | null = null,
   noise: AudioBuffer | null = null;
+let lastPhase = "driving";
 let active = false,
   lastCollision = 0,
   lastLanding = 0,
@@ -114,7 +115,7 @@ export function tickAudio() {
     0.1,
   );
   engine.frequency.setTargetAtTime(
-    38 + Math.abs(p.speed) * 5 + p.throttle * 35,
+    38 + Math.abs(p.speed) * 5 + p.throttle * 35 + p.jetPower * 70,
     now,
     0.08,
   );
@@ -125,6 +126,14 @@ export function tickAudio() {
   if (p.boosting && !lastBoost) burst(450, 0.4, 0.09, true);
   if (p.landingCount !== lastLanding) burst(170, 0.18, 0.12, true);
   if (p.collisionSerial !== lastCollision) burst(110, 0.2, 0.18, true);
+  if (p.flightPhase !== lastPhase) {
+    if (p.flightPhase === "deploying" || p.flightPhase === "retracting")
+      burst(800, 0.35, 0.08, true);
+    if (p.flightPhase === "takeoff") burst(350, 0.5, 0.12, true);
+    lastPhase = p.flightPhase;
+  }
+  if (p.jetPower > 0.1)
+    burst(900 + Math.abs(p.speed) * 25, 0.12, 0.025 + p.jetPower * 0.02, true);
   lastBoost = p.boosting;
   lastLanding = p.landingCount;
   lastCollision = p.collisionSerial;

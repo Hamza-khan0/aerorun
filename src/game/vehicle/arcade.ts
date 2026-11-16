@@ -36,13 +36,19 @@ export function advanceArcade(
   speed: number,
   contacts: number,
   dt: number,
+  poweredFlight = false,
 ) {
   const grounded = contacts >= 2,
     abs = Math.abs(speed);
   s.jumpCooldown = Math.max(0, s.jumpCooldown - dt);
   s.landingTimer = Math.max(0, s.landingTimer - dt);
   s.impact = Math.max(0, s.impact - dt * 2);
-  const jump = input.jump && !s.jumpHeld && grounded && s.jumpCooldown === 0;
+  const jump =
+    !poweredFlight &&
+    input.jump &&
+    !s.jumpHeld &&
+    grounded &&
+    s.jumpCooldown === 0;
   s.jumpHeld = input.jump;
   if (jump) {
     s.jumpCount++;
@@ -50,6 +56,7 @@ export function advanceArcade(
     s.motion = "jumping";
   }
   const driftTarget =
+    !poweredFlight &&
     grounded &&
     speed > t.driftMinSpeed &&
     input.handbrake > 0 &&
@@ -66,9 +73,9 @@ export function advanceArcade(
     input.boost &&
     !s.boostLocked &&
     s.nitro > 0 &&
-    input.throttle > 0 &&
+    (input.throttle > 0 || poweredFlight) &&
     speed >= -0.5 &&
-    grounded &&
+    (grounded || poweredFlight) &&
     !input.brake;
   s.nitro = Math.max(
     0,

@@ -18,6 +18,11 @@ import { advanceArcade, createArcadeState } from "./arcade";
 import { arcadeTuning as a } from "./arcadeTuning";
 import { drivingSettings } from "../settings/settings";
 import { BoostExhaust } from "./BoostExhaust";
+import { TransformingWings } from "../flight/TransformingWings";
+import { advanceFlight, createFlightState } from "../flight/stateMachine";
+import { applyFlightForces } from "../flight/forces";
+import { aerialRings, crossesRing } from "../flight/checkpoints";
+import { flightTuning } from "../flight/tuning";
 function CarModel() {
   const wheels = useRef<(Group | null)[]>([]);
   useFrame(() => {
@@ -31,6 +36,7 @@ function CarModel() {
   return (
     <group>
       <BoostExhaust />
+      <TransformingWings />
       <mesh castShadow>
         <boxGeometry args={[1.65, 0.42, 3.25]} />
         <meshStandardMaterial color="#edff71" roughness={0.6} />
@@ -97,6 +103,11 @@ export function Vehicle({ active }: { active: boolean }) {
     up = useRef(new Vector3()),
     right = useRef(new Vector3());
   const previous = useRef({ grounded: false, vertical: 0 });
+  const checkpointPrevious = useRef({
+    x: t.spawn.x,
+    y: t.spawn.y,
+    z: t.spawn.z,
+  });
   const reset = () => {
     const rb = body.current;
     if (!rb) return;
@@ -105,19 +116,26 @@ export function Vehicle({ active }: { active: boolean }) {
     rb.setLinvel({ x: 0, y: 0, z: 0 }, true);
     rb.setAngvel({ x: 0, y: 0, z: 0 }, true);
     controls.clear();
-    Object.assign(vehiclePose, createArcadeState(), recovery.spawn(), {
-      yaw: 0,
-      speed: 0,
-      verticalSpeed: 0,
-      steer: 0,
-      throttle: 0,
-      brake: 0,
-      contacts: 0,
-      upY: 1,
-      motion: "recovery",
-      resetVersion: vehiclePose.resetVersion + 1,
-    });
+    Object.assign(
+      vehiclePose,
+      createArcadeState(),
+      createFlightState(),
+      recovery.spawn(),
+      {
+        yaw: 0,
+        speed: 0,
+        verticalSpeed: 0,
+        steer: 0,
+        throttle: 0,
+        brake: 0,
+        contacts: 0,
+        upY: 1,
+        motion: "recovery",
+        resetVersion: vehiclePose.resetVersion + 1,
+      },
+    );
     previous.current = { grounded: false, vertical: 0 };
+    checkpointPrevious.current = { ...recovery.spawn() };
   };
   useEffect(() => {
     if (!active) {
@@ -164,18 +182,45 @@ export function Vehicle({ active }: { active: boolean }) {
     if (
       recovery.consume() ||
       pos.y < -8 ||
-      Math.abs(pos.x) > 98 ||
-      Math.abs(pos.z) > 98 ||
+      Math.abs(pos.x) >
+        (p.flightPhase === "driving" ? 98 : flightTuning.recoveryBoundary) ||
+      Math.abs(pos.z) >
+        (p.flightPhase === "driving" ? 98 : flightTuning.recoveryBoundary) ||
+      pos.y > 90 ||
+      !Number.isFinite(pos.x) ||
+      !Number.isFinite(pos.z) ||
       !Number.isFinite(pos.y)
     ) {
       reset();
       return;
     }
     const dt = physicsConfig.step,
-      input = controls.read(),
+      input = controls.sample(),
       speed = p.speed,
       grounded = p.contacts >= 2 && p.upY > 0.35;
-    const jump = advanceArcade(p, input, speed, grounded ? p.contacts : 0, dt);
+    const powered = advanceFlight(
+      p,
+      {
+        y: pos.y,
+        speed,
+        vertical: rb.linvel().y,
+        contacts: p.contacts,
+        up: p.upY,
+        clearance: p.groundClearance,
+      },
+      input.transform,
+      dt,
+    );
+    if (powered && flightTuning.limitAssistEnergy && p.flightFuel <= 0)
+      input.boost = false;
+    const jump = advanceArcade(
+      p,
+      input,
+      speed,
+      grounded ? p.contacts : 0,
+      dt,
+      powered,
+    );
     p.throttle +=
       (input.throttle - p.throttle) * (1 - Math.exp(-t.throttleResponse * dt));
     const maxSpeed = t.maxSpeed + (a.boostSpeed - t.maxSpeed) * p.boost;
@@ -200,7 +245,7 @@ export function Vehicle({ active }: { active: boolean }) {
         : demand *
           t.reverseForce *
           Math.max(0, 1 - (Math.min(0, speed) / t.maxReverseSpeed) ** 2);
-    if (!grounded || jump) force = 0;
+    if (!grounded || jump || powered || p.flightPhase === "crashed") force = 0;
     for (let i = 0; i < 4; i++) {
       const rear = i >= 2,
         grip = rear ? 1 - (1 - a.driftGrip) * p.drift : 1 - p.drift * 0.15;
@@ -228,6 +273,20 @@ export function Vehicle({ active }: { active: boolean }) {
     );
     p.brake = Number(braking);
     p.braking = braking;
+    if (powered) {
+      applyFlightForces(
+        rb,
+        p,
+        input,
+        forward.current,
+        right.current,
+        up.current,
+        p.boost,
+        drivingSettings,
+        dt,
+      );
+      return;
+    }
     const av = rb.angvel(),
       u = up.current;
     const gain = grounded ? a.groundStability : a.airStability,
@@ -292,9 +351,13 @@ export function Vehicle({ active }: { active: boolean }) {
       yaw: Math.atan2(-f.x, -f.z),
       speed: v.x * f.x + v.y * f.y + v.z * f.z,
       verticalSpeed: v.y,
+      altitude: pos.y,
+      bodyHandle: rb.handle,
       contacts: 0,
       tick: p.tick + 1,
       upY: up.current.y,
+      pitchAngle: Math.asin(Math.max(-1, Math.min(1, f.y))),
+      bankAngle: Math.atan2(-r.y, up.current.y),
     });
     for (let i = 0; i < 4; i++) {
       p.contacts += Number(c.wheelIsInContact(i));
@@ -305,11 +368,50 @@ export function Vehicle({ active }: { active: boolean }) {
     }
     const grounded =
       p.contacts >= 2 && p.upY > 0.35 && !(p.motion === "jumping" && v.y > 1);
+    const groundHit = world.castRay(
+      new rapier.Ray(pos, { x: 0, y: -1, z: 0 }),
+      100,
+      true,
+      rapier.QueryFilterFlags.EXCLUDE_SENSORS,
+      undefined,
+      undefined,
+      rb,
+    );
+    p.groundClearance = groundHit?.timeOfImpact ?? 100;
+    if (
+      p.flightPhase !== "driving" &&
+      p.flightPhase !== "crashed" &&
+      p.upY < 0.2 &&
+      p.groundClearance < 1.2
+    ) {
+      p.flightPhase = "crashed";
+      p.jetPower = 0;
+      p.landingType = "crash";
+      p.flightMessage = "Inverted landing · RESET to recover";
+    }
+    if (p.flightPhase !== "driving" && p.groundClearance < 1.2 && p.upY < 0.2) {
+      p.flightPhase = "crashed";
+      p.jetPower = 0;
+      p.flightMessage = "Overturned · press RESET to recover";
+    }
     p.slipAngle = Math.atan2(
       v.x * r.x + v.y * r.y + v.z * r.z,
       Math.max(1, Math.abs(p.speed)),
     );
     if (grounded && !previous.current.grounded && p.airSeconds > 0.08) {
+      if (p.flightPhase !== "driving") {
+        p.landingType =
+          p.upY < 0.3 || previous.current.vertical < -12
+            ? "crash"
+            : p.upY < 0.7 || previous.current.vertical < -6
+              ? "rough"
+              : "safe";
+        if (p.landingType === "crash") {
+          p.flightPhase = "crashed";
+          p.jetPower = 0;
+          p.flightMessage = "Crash · press RESET to recover";
+        }
+      }
       p.landingTimer = a.landingDuration;
       p.landingCount++;
       p.impact = Math.min(1, Math.abs(previous.current.vertical) / 10);
@@ -334,6 +436,26 @@ export function Vehicle({ active }: { active: boolean }) {
     previous.current.grounded = grounded;
     p.maxHeight = Math.max(p.maxHeight, p.y);
     previous.current.vertical = v.y;
+    if (
+      p.wingDeployment > 0.95 &&
+      p.flightPhase !== "crashed" &&
+      crossesRing(
+        checkpointPrevious.current,
+        pos,
+        aerialRings[p.checkpointIndex],
+      )
+    ) {
+      p.checkpointIndex++;
+      p.nitro = Math.min(100, p.nitro + 15);
+      p.flightFuel = Math.min(100, p.flightFuel + 15);
+      if (p.checkpointIndex >= aerialRings.length) {
+        p.checkpointIndex = 0;
+        p.checkpointLaps++;
+      }
+    }
+    checkpointPrevious.current.x = pos.x;
+    checkpointPrevious.current.y = pos.y;
+    checkpointPrevious.current.z = pos.z;
   });
   return (
     <RigidBody

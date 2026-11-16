@@ -7,9 +7,10 @@ export function BoostExhaust() {
   const root = useRef<Group>(null);
   useFrame(({ clock }) => {
     if (!root.current) return;
-    root.current.visible = p.boost > 0.04 && drivingSettings.effects > 0;
+    root.current.visible =
+      (p.boost > 0.04 || p.jetPower > 0.05) && drivingSettings.effects > 0;
     root.current.scale.z =
-      (0.4 + p.boost * 1.7) *
+      (0.4 + p.boost * 1.7 + p.jetPower * 0.8) *
       (1 + Math.sin(clock.elapsedTime * 40) * 0.12) *
       drivingSettings.effects;
   });

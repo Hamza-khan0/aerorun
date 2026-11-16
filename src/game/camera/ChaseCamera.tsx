@@ -14,16 +14,22 @@ export function ChaseCamera() {
   useFrame(({ camera, clock }, delta) => {
     const dt = Math.min(delta, 0.1),
       speed = Math.abs(p.speed),
-      distance = cameraConfig.distance + Math.min(2, speed * 0.04) + p.boost;
+      distance =
+        cameraConfig.distance +
+        Math.min(2, speed * 0.04) +
+        p.boost +
+        p.wingDeployment * 3;
     const yaw = p.yaw + p.slipAngle * p.drift * 0.25;
     target.current.set(
       p.x - Math.sin(p.yaw) * Math.min(4, speed * 0.1),
-      p.y + 0.6,
+      p.y + 0.6 + Math.sin(p.pitchAngle) * p.wingDeployment * 3,
       p.z - Math.cos(p.yaw) * Math.min(4, speed * 0.1),
     );
     desired.current.set(
       p.x + Math.sin(yaw) * distance,
-      p.y + cameraConfig.height + (p.motion === "airborne" ? 0.6 : 0),
+      p.y +
+        cameraConfig.height * (1 - 0.3 * p.wingDeployment) +
+        (p.motion === "airborne" ? 0.6 : 0),
       p.z + Math.cos(yaw) * distance,
     );
     direction.current.copy(desired.current).sub(target.current);
@@ -60,6 +66,9 @@ export function ChaseCamera() {
       settings.effects;
     camera.position.x += Math.sin(clock.elapsedTime * 43) * shake;
     camera.position.y += Math.cos(clock.elapsedTime * 51) * shake;
+    const bank =
+      Math.sin(p.bankAngle * 0.12 * settings.effects) * p.wingDeployment;
+    camera.up.set(-Math.cos(yaw) * bank, 1, Math.sin(yaw) * bank).normalize();
     camera.lookAt(target.current);
     if (camera instanceof PerspectiveCamera) {
       const fov =

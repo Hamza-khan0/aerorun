@@ -43,7 +43,10 @@ export function DrivingEffects() {
     s.lastLanding = p.landingCount;
     if (
       enabled &&
-      ((p.drifting && p.contacts > 0) || landing || p.boost > 0.2) &&
+      ((p.drifting && p.contacts > 0) ||
+        landing ||
+        p.boost > 0.2 ||
+        p.jetPower > 0.3) &&
       s.timer > 0.05
     ) {
       s.timer = 0;

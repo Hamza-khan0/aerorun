@@ -1,6 +1,6 @@
-# AERORUN — Phase 3 arcade racing prototype
+# AERORUN — Phase 4 hybrid driving and flying prototype
 
-A mobile-first browser driving playground built with React, strict TypeScript, Vite, Three.js / React Three Fiber / Drei, and Rapier. Includes raycast suspension, drifting, nitro, jumps and limited air correction. Wings and sustained flight are Phase 4.
+A mobile-first browser driving playground built with React, strict TypeScript, Vite, Three.js / React Three Fiber / Drei, and Rapier. Includes raycast driving, drifting, nitro, jumps, deployable wings, assisted takeoff, powered flight and safe landing/retraction.
 
 Production: https://aerorun-lilac.vercel.app
 Private repository: https://github.com/Hamza-khan0/aerorun
@@ -71,8 +71,28 @@ Low quality caps DPR at 1 and disables shadows; balanced caps at 1.5 with 1024px
 
 `arcade-check.mjs` checks the actual browser simulation: acceleration with/without boost, jumping, air correction and landing, drift/recovery, ramps, audio lifecycle, simultaneous touch input, settings, and phone layouts. Start a fresh dev server and set `DEV_URL` if not using port 5173. A fresh server avoids timestamped hot-reload module duplicates in telemetry imports. Install Playwright Chromium first (`npx playwright install chromium`). `driving-check.mjs` retains Phase 2 handling checks; `verify-production.mjs` checks the public build.
 
-Actual 4 GB Android touch handling, sustained 30 FPS, memory pressure and thermal behavior still require physical-device testing. Automated desktop/mobile layouts do not certify phone performance. Current JS is approximately 1.18 MB gzipped; further download/graphics budgets should follow phone measurements. Dependency deprecation warnings are known; no new page errors were observed in the Phase 3 automated flow.
+Actual 4 GB Android touch handling, sustained 30 FPS, memory pressure and thermal behavior still require physical-device testing. Automated desktop/mobile layouts do not certify phone performance. Current JS is approximately 1.18 MB gzipped; further download/graphics budgets should follow phone measurements. Dependency deprecation warnings are known; no new page errors were observed in the Phase 4 automated flow.
 
 ## Deployment and future work
 
-Vercel builds `main` for production and other pushed branches for previews. Output is `dist`; configuration is `vercel.json`. No environment variables are required. Use focused feature branches for further work. Physics/input changes must preserve pause, focus-loss cleanup, touch cancellation and recovery. Keep asset ownership explicit and record future asset licenses. Profile before increasing scene complexity. Consult `architecture.md` before adding wings/flight, races, streaming, accounts or multiplayer.
+Vercel builds `main` for production and other pushed branches for previews. Output is `dist`; configuration is `vercel.json`. No environment variables are required. Use focused feature branches for further work. Physics/input changes must preserve pause, focus-loss cleanup, touch cancellation and recovery. Keep asset ownership explicit and record future asset licenses. Profile before increasing scene complexity. Consult `architecture.md` before adding large worlds, aerial missions, streaming, accounts or multiplayer.
+
+## Hybrid flight (Phase 4)
+
+Press **F** or tap **FLY** to deploy wings. Assisted short takeoff is enabled, including from rest; the same Rapier body continues moving throughout deployment. **W / THRUST** accelerates, **A/D / arrows** turns and banks, **U/O / CLIMB/DIVE** changes altitude, **I/K** controls pitch and **Q/E** roll. **Space / AIRBRAKE** slows the vehicle while lift assistance maintains height. **N / NITRO** shares the ground nitro meter and supports aerial boosting. Default flight auto-level, altitude hold and landing assistance can be disabled individually in Settings.
+
+Press **F / LAND** while flying to request a controlled descent. Wings remain deployed until stable wheel contact, acceptable attitude/vertical speed, downward clearance and a confirmation timer permit retraction. F can cancel a descent before touchdown. Hold AIRBRAKE during descent to stop horizontal travel. The marked H landing pad is centered at **(28, 26)** on the ground plane; ordinary drivable terrain and the elevated ramp lane also support landing. Rough landings are classified separately; a severe inverted landing enters a crash state with RESET recovery. Folding interrupted by loss of ground support restores flight instead of leaving the car wingless.
+
+The bright ring is the next checkpoint. Four ordered plane crossings complete a lap; passing through the actual 3D aperture is required. Crossing the wrong way, hovering in a ring, or skipping an earlier ring does not advance the route. Checkpoints replenish some nitro/assist energy. Physical towers, a bridge and a floating obstacle extend the test space. Wing meshes are presentation elements; the existing chassis remains the collision body throughout transformation.
+
+`src/game/flight/stateMachine.ts` owns valid transitions; `forces.ts` applies fixed-step thrust/lift/drag and attitude impulses; `tuning.ts` centralizes speed, altitude, takeoff, landing and banking limits. `TransformingWings.tsx`, `AerialWorld.tsx` and `checkpoints.ts` own the visual/mechanical presentation, test airspace and swept checkpoint rules. Ground controllers still update suspension contacts, but do not apply engine forces or jump impulses during powered flight.
+
+Normal cruise targets 18 m/s, full thrust 30 m/s and boosted full thrust 42 m/s. Climb/descent targets are bounded near +5/-4 m/s; altitude correction begins near the 48 m operating ceiling. World edges use spring/damper corrections outside ±82 m; severe escapes beyond ±145 m recover to a designated spawn. These are soft control targets rather than instantaneous velocity clamps. Absolute altitude and downward clearance (AGL) are shown separately, alongside vertical speed, wing/jet state, artificial horizon and ring progress.
+
+Basic flight is unrestricted in the prototype. Nitro is limited; assist energy drains during extra climbing/boosting and regenerates otherwise. `limitAssistEnergy` is disabled by default and can enable energy restrictions for later balancing. Flight is deliberately assisted arcade motion, not a stall-accurate aircraft simulation.
+
+Transform and jump presses are queued until a physics sample consumes them, so brief taps are reliable at low render rates. Touch actions are released when controls change context or unmount. Pause/background still clears input and suspends physics/audio; simulation state and deployment progress remain intact.
+
+`npm test` now includes 13 arcade/flight/checkpoint/input tests. `flight-check.mjs` checks the live hybrid cycle, body continuity, boost, bank, climb, touch cancellation, pause and phone layouts. `flight-route-check.mjs` uses only normalized control input to fly the four-ring route and land in the H zone; its test pilot is not shipped as a player feature. Both accept `DEV_URL` for a fresh dev server. Ground mechanics retain `arcade-check.mjs` and `driving-check.mjs` coverage. The updated public-flow check is `node verify-production.mjs`.
+
+Physical 4 GB Android frame rate, thermal behavior and touch comfort remain unverified. Desktop automation confirms behavior and responsive layouts, not device performance.

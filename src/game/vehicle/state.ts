@@ -1,5 +1,7 @@
 import { createArcadeState } from "./arcade";
+import { createFlightState } from "../flight/stateMachine";
 export const vehiclePose = {
+  ...createFlightState(),
   ...createArcadeState(),
   x: 0,
   y: 1.1,

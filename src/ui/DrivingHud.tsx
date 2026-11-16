@@ -26,11 +26,14 @@ export function DrivingHud() {
         </div>
         <meter aria-label="Nitro energy" min={0} max={100} value={data.nitro} />
         <span className="motion-status">
-          {data.motion.toUpperCase()}
+          {(data.flightPhase === "driving"
+            ? data.motion
+            : data.flightPhase
+          ).toUpperCase()}
           {data.boosting ? " · BOOST" : ""}
           {data.drifting ? " · DRIFT" : ""}
         </span>
-        <div className="drift-score">
+        <div className="drift-score" hidden={data.flightPhase !== "driving"}>
           {data.driftScore > 0
             ? `DRIFT +${Math.floor(data.driftScore)}`
             : `BANKED ${data.bankedDrift}`}
@@ -39,6 +42,47 @@ export function DrivingHud() {
             {Math.round((Math.abs(data.slipAngle) * 180) / Math.PI)}° SLIP
           </small>
         </div>
+      </div>
+      <div
+        className={`flight-hud ${data.flightPhase === "driving" ? "on-ground" : ""}`}
+        data-flight-phase={data.flightPhase}
+      >
+        <strong>{data.flightPhase.toUpperCase()}</strong>
+        <span>
+          WINGS {Math.round(data.wingDeployment * 100)}% · JET{" "}
+          {Math.round(data.jetPower * 100)}%
+        </span>
+        {data.flightPhase !== "driving" && (
+          <>
+            <div className="flight-readouts">
+              <b>
+                {Math.max(0, data.altitude).toFixed(1)}
+                <small>m ALT</small>
+              </b>
+              <b>
+                {data.verticalSpeed >= 0 ? "+" : ""}
+                {data.verticalSpeed.toFixed(1)}
+                <small>m/s V/S</small>
+              </b>
+              <b>
+                {data.groundClearance.toFixed(1)}
+                <small>m AGL</small>
+              </b>
+            </div>
+            <div className="horizon" aria-label="Artificial horizon">
+              <span
+                style={{
+                  transform: `translateY(${data.pitchAngle * 18}px) rotate(${(-data.bankAngle * 180) / Math.PI}deg)`,
+                }}
+              />
+            </div>
+            <small>
+              ASSIST ENERGY {Math.round(data.flightFuel)}% · RING{" "}
+              {data.checkpointIndex + 1}/4 · LAPS {data.checkpointLaps}
+            </small>
+          </>
+        )}
+        <p>{data.flightMessage}</p>
       </div>
       <div className="recovery-tools">
         <select

@@ -976,3 +976,250 @@ footer small {
   left: auto;
   right: 4%;
 }
+.transform-control {
+  position: absolute;
+  left: 4%;
+  bottom: 185px;
+}
+.transform-control .touch {
+  min-width: 95px;
+  height: 45px;
+  font-size: 11px;
+  font-weight: bold;
+  border-color: #d8f584;
+  color: #e6ff9c;
+}
+.left-handed .transform-control {
+  left: auto;
+  right: 4%;
+}
+.flight-hud {
+  position: absolute;
+  left: 4%;
+  top: 210px;
+  width: 225px;
+  pointer-events: none;
+  color: #e4f4d4;
+  font-size: 10px;
+  text-shadow: 0 1px 8px #193b36;
+}
+.flight-hud > strong {
+  color: #b9f0ed;
+  letter-spacing: 2px;
+  display: block;
+  font-size: 14px;
+}
+.flight-hud > span {
+  display: block;
+  margin-top: 6px;
+  font-size: 8px;
+  opacity: 0.7;
+}
+.flight-hud p {
+  font-size: 9px;
+  line-height: 1.5;
+  max-width: 220px;
+  color: #d8f584;
+}
+.flight-readouts {
+  display: flex;
+  gap: 12px;
+  margin: 10px 0;
+}
+.flight-readouts b {
+  font-size: 18px;
+  font-variant-numeric: tabular-nums;
+}
+.flight-readouts small {
+  display: block;
+  font-size: 7px;
+  font-weight: normal;
+  opacity: 0.7;
+  margin-top: 4px;
+}
+.flight-hud > small {
+  font-size: 8px;
+}
+.horizon {
+  height: 22px;
+  width: 85px;
+  position: relative;
+  overflow: hidden;
+  border: 1px solid #ffffff44;
+  margin: 8px 0;
+  border-radius: 5px;
+  background: linear-gradient(#719caa 50%, #52725c 50%);
+}
+.horizon span {
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  top: 50%;
+  height: 1px;
+  background: #eeffae;
+}
+.flight-hud.on-ground {
+  top: 210px;
+}
+.driving-debug {
+  top: 405px;
+}
+.touch.ascend,
+.touch.descend {
+  border-color: #83e4df;
+  color: #b9f0ed;
+}
+.flight-hud ~ .recovery-tools {
+  z-index: 2;
+}
+@media (max-height: 550px) and (orientation: landscape) {
+  .transform-control {
+    bottom: 137px;
+  }
+  .transform-control .touch {
+    height: 38px;
+    min-width: 85px;
+    font-size: 9px;
+  }
+  .flight-hud {
+    top: 157px;
+    width: 225px;
+    font-size: 8px;
+  }
+  .flight-hud.on-ground {
+    top: 157px;
+  }
+  .flight-hud > strong {
+    font-size: 10px;
+  }
+  .flight-readouts {
+    margin: 6px 0;
+    gap: 10px;
+  }
+  .flight-readouts b {
+    font-size: 15px;
+  }
+  .horizon {
+    display: none;
+  }
+  .flight-hud p {
+    max-width: 210px;
+    font-size: 8px;
+    margin: 4px 0;
+  }
+  .driving-debug {
+    top: 255px;
+    max-height: 85px;
+    overflow: hidden;
+  }
+  .arcade-hud .drift-score {
+    font-size: 12px;
+  }
+  .help {
+    display: none;
+  }
+}
+@media (max-width: 700px) and (orientation: portrait) {
+  .flight-hud,
+  .flight-hud.on-ground {
+    top: 230px;
+    width: 165px;
+  }
+  .flight-hud > strong {
+    font-size: 11px;
+  }
+  .flight-readouts {
+    gap: 8px;
+  }
+  .flight-readouts b {
+    font-size: 15px;
+  }
+  .flight-hud > small {
+    font-size: 7px;
+  }
+  .flight-hud p {
+    font-size: 8px;
+    max-width: 160px;
+  }
+  .flight-hud > span {
+    font-size: 7px;
+  }
+  .transform-control {
+    bottom: 170px;
+  }
+  .transform-control .touch {
+    min-width: 78px;
+    height: 42px;
+    font-size: 9px;
+  }
+  .driving-debug {
+    display: none;
+  }
+  .touches .touch.pitchUp {
+    font-size: 9px;
+    min-width: 45px;
+  }
+  .touches .touch.brake {
+    font-size: 9px;
+  }
+  .touches .touch.accelerate {
+    font-size: 10px;
+  }
+}
+.topbar {
+  background: #173b36ba;
+  border-radius: 5px;
+  padding: 0 8px;
+}
+.session {
+  background: #173b36a8;
+  border-radius: 4px;
+  padding: 4px 7px;
+}
+.flight-hud {
+  background: #173b368c;
+  border-radius: 5px;
+  padding: 5px;
+}
+.flight-hud p {
+  text-shadow: none;
+}
+.flight-hud > span {
+  opacity: 0.9;
+}
+@media (max-height: 550px) and (orientation: landscape) {
+  .flight-hud:not(.on-ground) {
+    left: 50%;
+    top: 78px;
+    transform: translateX(-50%);
+    width: 260px;
+    padding: 8px;
+  }
+  .flight-hud:not(.on-ground) p {
+    max-width: none;
+  }
+  .session {
+    font-size: 10px;
+    padding: 3px 6px;
+  }
+  .session small {
+    margin-top: 4px;
+  }
+  .flight-hud.on-ground {
+    max-width: 220px;
+  }
+}
+.driving-hud,
+.arcade-hud {
+  background: #173b3680;
+  border-radius: 5px;
+  padding: 3px 7px;
+  pointer-events: none;
+}
+.arcade-hud {
+  padding: 7px;
+}
+.flight-hud small,
+.flight-hud span {
+  line-height: 1.4;
+}
