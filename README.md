@@ -48,3 +48,12 @@ Use typed contracts and reusable components. Add new input adapters through the 
 ## Verification limits
 
 A real 4 GB Android device is required to certify the 30 FPS target and sustained thermal behavior. Desktop/mobile emulation does not establish that performance. Offline reopening/PWA caching is not implemented in Phase 1. The interface uses system fonts and needs no font service. No login or game server is required.
+
+## Deployment
+
+Production: https://aerorun-lilac.vercel.app
+Repository (private): https://github.com/Hamza-khan0/aerorun
+
+Vercel builds `main` for production and other pushed branches for previews. The `development` branch is available for subsequent work. Build output is `dist`; settings are in `vercel.json`. GitHub Actions checks clean install, lint, format, and production build. Reconnect/import the repository through Vercel if setting up another project. No environment variables are required for Phase 1.
+
+Validation: local interaction checks pass via `node smoke.mjs` (dev server running; `npx playwright install chromium` first). `node verify-production.mjs` checks the public launch flow. Actual Android device/thermal validation remains outstanding. Automated browser FPS varies with host/GPU emulation and cannot certify the phone target.
