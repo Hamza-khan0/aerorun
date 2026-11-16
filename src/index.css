@@ -588,3 +588,8 @@ footer small {
     top: 195px;
   }
 }
+@media (max-height: 550px) and (orientation: landscape) {
+  .session {
+    top: 70px;
+  }
+}
