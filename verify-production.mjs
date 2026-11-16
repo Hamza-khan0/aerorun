@@ -20,6 +20,16 @@ try {
     .getByText("SUNSKIP VALLEY", { exact: true })
     .waitFor();
   await page.getByRole("button", { name: "PLAY NOW" }).click();
+  await page.getByRole("button", { name: "SETTINGS" }).click();
+  await Promise.all([
+    page.waitForResponse(
+      (r) => r.url().includes("kestrel-hero") && r.status() === 200,
+    ),
+    page.getByLabel("Graphics quality").selectOption("medium"),
+  ]);
+  await page.getByLabel("Vehicle paint").selectOption("lagoon");
+  await page.getByRole("button", { name: "DONE" }).click();
+  await page.getByRole("button", { name: "RESUME SESSION" }).click();
   const phase = (state) =>
     page.waitForFunction(
       (state) =>
@@ -53,7 +63,7 @@ try {
       .getAttribute("value"),
   );
   assert(nitro < 100);
-  await page.screenshot({ path: "test-results/production-phase4-flight.png" });
+  await page.screenshot({ path: "test-results/production-phase5-flight.png" });
   await page.keyboard.down("Space");
   await page.getByRole("button", { name: "action", exact: true }).click();
   await phase("descending");
@@ -71,7 +81,7 @@ try {
     { timeout: 5000 },
   );
   await page.keyboard.up("w");
-  await page.screenshot({ path: "test-results/production-phase4-landed.png" });
+  await page.screenshot({ path: "test-results/production-phase5-landed.png" });
   assert.deepEqual(errors, []);
   assert(
     assets.some(
