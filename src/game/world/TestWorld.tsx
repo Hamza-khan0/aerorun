@@ -1,6 +1,7 @@
 import { useMemo, useEffect } from "react";
 import { RigidBody, CuboidCollider } from "@react-three/rapier";
 import { makeRoad, trackSample, trackSegments } from "./track";
+import { StuntArea } from "./StuntArea";
 import { TrackBarriers } from "./TrackBarriers";
 export function TestWorld() {
   const road = useMemo(() => makeRoad(), []);
@@ -38,29 +39,7 @@ export function TestWorld() {
         );
       })}
       <TrackBarriers />
-      {/* Shallow speed table: rise, plateau, descent. Ray suspension follows the surfaces. */}
-      <RigidBody
-        type="fixed"
-        colliders="cuboid"
-        position={[0, 0.1, -15]}
-        rotation={[0.075, 0, 0]}
-      >
-        <mesh receiveShadow>
-          <boxGeometry args={[10, 0.1, 4]} />
-          <meshStandardMaterial color="#56686a" />
-        </mesh>
-      </RigidBody>
-      <RigidBody
-        type="fixed"
-        colliders="cuboid"
-        position={[0, 0.1, -19]}
-        rotation={[-0.075, 0, 0]}
-      >
-        <mesh receiveShadow>
-          <boxGeometry args={[10, 0.1, 4]} />
-          <meshStandardMaterial color="#56686a" />
-        </mesh>
-      </RigidBody>
+      <StuntArea />
       {[
         [3, 0.55, -28],
         [36, 0.55, 44],

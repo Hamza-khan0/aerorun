@@ -1,11 +1,25 @@
 export type Action =
-  "left" | "right" | "accelerate" | "brake" | "reverse" | "action";
+  | "left"
+  | "right"
+  | "accelerate"
+  | "brake"
+  | "reverse"
+  | "action"
+  | "handbrake"
+  | "boost"
+  | "jump"
+  | "pitchUp"
+  | "pitchDown"
+  | "rollLeft"
+  | "rollRight";
 export interface ControlFrame {
   steer: number;
   throttle: number;
   brake: number;
   reverse: number;
+  handbrake: number;
   boost: boolean;
+  jump: boolean;
   pitch: number;
   roll: number;
   transform: boolean;
@@ -16,21 +30,27 @@ export const controls = {
     const values = sources.get(source) ?? new Set<Action>();
     if (held) values.add(action);
     else values.delete(action);
-    sources.set(source, values);
+    if (values.size) sources.set(source, values);
+    else sources.delete(source);
   },
   clear() {
     sources.clear();
   },
   read(): ControlFrame {
-    const held = (a: Action) => [...sources.values()].some((s) => s.has(a));
+    const held = (a: Action) => {
+      for (const s of sources.values()) if (s.has(a)) return true;
+      return false;
+    };
     return {
       steer: Number(held("right")) - Number(held("left")),
       throttle: Number(held("accelerate")),
       brake: Number(held("brake")),
       reverse: Number(held("reverse")),
-      boost: false,
-      pitch: 0,
-      roll: 0,
+      handbrake: Number(held("handbrake")),
+      boost: held("boost"),
+      jump: held("jump"),
+      pitch: Number(held("pitchUp")) - Number(held("pitchDown")),
+      roll: Number(held("rollRight")) - Number(held("rollLeft")),
       transform: held("action"),
     };
   },
@@ -45,4 +65,12 @@ export const keys: Record<string, Action> = {
   KeyS: "reverse",
   ArrowDown: "reverse",
   Space: "brake",
+  ShiftLeft: "handbrake",
+  ShiftRight: "handbrake",
+  KeyN: "boost",
+  KeyJ: "jump",
+  KeyI: "pitchDown",
+  KeyK: "pitchUp",
+  KeyQ: "rollLeft",
+  KeyE: "rollRight",
 };

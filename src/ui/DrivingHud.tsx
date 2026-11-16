@@ -1,10 +1,10 @@
 import { useEffect, useState } from "react";
 import { vehiclePose, recovery } from "../game/vehicle/state";
 export function DrivingHud() {
-  const [data, setData] = useState(() => ({ ...vehiclePose }));
-  const [debug, setDebug] = useState(false);
+  const [data, setData] = useState(() => ({ ...vehiclePose })),
+    [debug, setDebug] = useState(false);
   useEffect(() => {
-    const id = window.setInterval(() => setData({ ...vehiclePose }), 100);
+    const id = setInterval(() => setData({ ...vehiclePose }), 100);
     return () => clearInterval(id);
   }, []);
   return (
@@ -17,10 +17,41 @@ export function DrivingHud() {
         <small>KM/H</small>
         <div className="input-lights">
           <span className={data.throttle > 0.05 ? "lit" : ""}>THROTTLE</span>
-          <span className={data.brake ? "lit" : ""}>BRAKE</span>
+          <span className={data.braking ? "lit" : ""}>BRAKE</span>
+        </div>
+      </div>
+      <div className="arcade-hud">
+        <div className="nitro-label">
+          NITRO <b>{Math.round(data.nitro)}%</b>
+        </div>
+        <meter aria-label="Nitro energy" min={0} max={100} value={data.nitro} />
+        <span className="motion-status">
+          {data.motion.toUpperCase()}
+          {data.boosting ? " · BOOST" : ""}
+          {data.drifting ? " · DRIFT" : ""}
+        </span>
+        <div className="drift-score">
+          {data.driftScore > 0
+            ? `DRIFT +${Math.floor(data.driftScore)}`
+            : `BANKED ${data.bankedDrift}`}
+          <small>
+            {data.driftSeconds.toFixed(1)}s ·{" "}
+            {Math.round((Math.abs(data.slipAngle) * 180) / Math.PI)}° SLIP
+          </small>
         </div>
       </div>
       <div className="recovery-tools">
+        <select
+          aria-label="Test zone"
+          defaultValue="circuit"
+          onChange={(e) =>
+            recovery.request(e.target.value as "circuit" | "drift" | "ramps")
+          }
+        >
+          <option value="circuit">Circuit</option>
+          <option value="drift">Drift pad</option>
+          <option value="ramps">Ramp lane</option>
+        </select>
         <button onClick={() => recovery.request()}>
           ↺ RESET <small>R</small>
         </button>
@@ -33,9 +64,11 @@ export function DrivingHud() {
           VELOCITY {data.speed.toFixed(2)} m/s
           <br />
           STEER {((data.steer * 180) / Math.PI).toFixed(1)}°<br />
-          WHEEL CONTACT {data.contacts}/4
+          CONTACT {data.contacts}/4 · UP {data.upY.toFixed(2)}
           <br />
-          THROTTLE {Math.round(data.throttle * 100)}%
+          AIR {data.airSeconds.toFixed(1)}s · JUMPS {data.jumpCount}
+          <br />
+          LANDINGS {data.landingCount} · DRIFT {data.drift.toFixed(2)}
         </output>
       )}
     </>

@@ -14,7 +14,9 @@ const barriers = Array.from({ length: trackSegments }, (_, i) =>
       color: i % 4 < 2 ? "#e8e8cf" : "#dc8767",
     };
   }),
-).flat();
+)
+  .flat()
+  .filter((b) => !(b.x > 3 && b.x < 10 && b.z > 2 && b.z < 24));
 /** One draw call for all barriers; one fixed body with simple box colliders. */
 export function TrackBarriers() {
   const mesh = useRef<InstancedMesh>(null);

@@ -9,6 +9,10 @@ import { GameCanvas, type Metrics } from "./game/rendering/GameCanvas";
 import { controls, keys, type Action } from "./game/input/controls";
 import type { Quality } from "./game/config";
 import "./index.css";
+import { DrivingSettings } from "./ui/DrivingSettings";
+import { DrivingSound } from "./game/audio/DrivingSound";
+import { drivingAudio } from "./game/audio/engine";
+import { useDrivingSettings } from "./game/settings/settings";
 import { DrivingHud } from "./ui/DrivingHud";
 import { recovery } from "./game/vehicle/state";
 type Status = "loading" | "menu" | "playing" | "paused" | "error";
@@ -28,27 +32,36 @@ class Boundary extends Component<
   }
 }
 function Touch({ action, children }: { action: Action; children: ReactNode }) {
+  const [held, setHeld] = useState(false);
   return (
     <button
       aria-label={action}
+      data-held={held}
       className={`touch ${action}`}
       onPointerDown={(e) => {
+        setHeld(true);
         e.currentTarget.setPointerCapture(e.pointerId);
         controls.set(`touch-${e.pointerId}`, action, true);
       }}
-      onPointerUp={(e) => controls.set(`touch-${e.pointerId}`, action, false)}
-      onPointerCancel={(e) =>
-        controls.set(`touch-${e.pointerId}`, action, false)
-      }
-      onLostPointerCapture={(e) =>
-        controls.set(`touch-${e.pointerId}`, action, false)
-      }
+      onPointerUp={(e) => {
+        setHeld(false);
+        controls.set(`touch-${e.pointerId}`, action, false);
+      }}
+      onPointerCancel={(e) => {
+        setHeld(false);
+        controls.set(`touch-${e.pointerId}`, action, false);
+      }}
+      onLostPointerCapture={(e) => {
+        setHeld(false);
+        controls.set(`touch-${e.pointerId}`, action, false);
+      }}
     >
       {children}
     </button>
   );
 }
 export default function App() {
+  const preferences = useDrivingSettings();
   const [status, setStatus] = useState<Status>("loading");
   const [settings, setSettings] = useState(false);
   const [quality, setQuality] = useState<Quality>("low");
@@ -66,6 +79,7 @@ export default function App() {
         return;
       }
       if (e.code === "Escape" && !e.repeat && !settings) {
+        if (status === "paused") void drivingAudio.start();
         setStatus((s) =>
           s === "playing" ? "paused" : s === "paused" ? "playing" : s,
         );
@@ -96,7 +110,10 @@ export default function App() {
     };
   }, [status, settings]);
   return (
-    <main className={`app ${status === "playing" ? "playing" : ""}`}>
+    <main
+      className={`app ${status === "playing" ? "playing" : ""} ${preferences.leftHanded ? "left-handed" : ""}`}
+    >
+      <DrivingSound playing={status === "playing"} />
       <Boundary onError={error}>
         <GameCanvas
           active={status === "playing"}
@@ -115,8 +132,7 @@ export default function App() {
             setStatus("menu");
           }}
         >
-          <strong className="mark">↗</strong> AERORUN{" "}
-          <small>DRIVING / 02</small>
+          <strong className="mark">↗</strong> AERORUN <small>ARCADE / 03</small>
         </a>
         <span>
           <i /> LOCAL SESSION{" "}
@@ -163,6 +179,7 @@ export default function App() {
           <button
             className="primary"
             onClick={() => {
+              void drivingAudio.start();
               setStatus("playing");
               (document.activeElement as HTMLElement)?.blur();
             }}
@@ -171,7 +188,7 @@ export default function App() {
             <b>↗</b>
           </button>
           <p className="note">
-            PHASE 02 · DRIVING PROTOTYPE · FLIGHT COMING LATER
+            PHASE 03 · DRIFT / BOOST / JUMP · FLIGHT IN PHASE 04
           </p>
         </section>
       )}
@@ -179,6 +196,7 @@ export default function App() {
         <section className="panel">
           <p className="eyebrow">MAKE IT YOURS</p>
           <h2>Settings</h2>
+          <DrivingSettings />
           <label>
             Graphics quality
             <select
@@ -212,7 +230,7 @@ export default function App() {
           <DrivingHud />
           <div className="session">
             <i />
-            FREE DRIVE<small>VALLEY CIRCUIT / 02</small>
+            FREE DRIVE<small>VALLEY PLAYGROUND / 03</small>
           </div>
           <button
             className="pause"
@@ -222,7 +240,12 @@ export default function App() {
             Ⅱ
           </button>
           <div className="help">
-            W / ↑ DRIVE · S / ↓ REVERSE · SPACE BRAKE · R RESET
+            W DRIVE · S REVERSE · SPACE BRAKE · SHIFT DRIFT · N NITRO · J JUMP
+          </div>
+          <div className="arcade-actions">
+            <Touch action="handbrake">DRIFT</Touch>
+            <Touch action="boost">NITRO</Touch>
+            <Touch action="jump">JUMP ↑</Touch>
           </div>
           <div className="touches">
             <div>
@@ -239,7 +262,7 @@ export default function App() {
       )}
       <footer>
         <div className="caption">
-          02 / VALLEY CIRCUIT<small>FIND YOUR LINE</small>
+          03 / VALLEY PLAYGROUND<small>FIND YOUR LINE</small>
         </div>
         <div className="metrics">
           <i />

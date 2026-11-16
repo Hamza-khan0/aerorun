@@ -4,6 +4,7 @@ import { Physics } from "@react-three/rapier";
 import { Sky } from "@react-three/drei";
 import { ChaseCamera } from "../camera/ChaseCamera";
 import { Vehicle } from "../vehicle/Vehicle";
+import { DrivingEffects } from "./DrivingEffects";
 import { TestWorld } from "../world/TestWorld";
 import { physicsConfig, qualityPresets, type Quality } from "../config";
 export interface Metrics {
@@ -90,6 +91,7 @@ export function GameCanvas({
           interpolate
         >
           <TestWorld />
+          <DrivingEffects />
           <ChaseCamera />
           <Vehicle active={active} />
           <Ready onReady={onReady} />

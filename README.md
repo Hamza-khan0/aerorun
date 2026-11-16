@@ -1,76 +1,78 @@
-# AERORUN — Phase 2 driving prototype
+# AERORUN — Phase 3 arcade racing prototype
 
-Mobile-first browser driving/flying game foundation. React, TypeScript (strict), Vite, Three.js, React Three Fiber, Drei, and Rapier. Flight, race rules, streaming, tracking, and multiplayer are later phases.
+A mobile-first browser driving playground built with React, strict TypeScript, Vite, Three.js / React Three Fiber / Drei, and Rapier. Includes raycast suspension, drifting, nitro, jumps and limited air correction. Wings and sustained flight are Phase 4.
+
+Production: https://aerorun-lilac.vercel.app
+Private repository: https://github.com/Hamza-khan0/aerorun
 
 ## Run
 
-Node.js 24 and npm are recommended.
+Use Node.js 24 and npm.
 
-```
+```sh
 npm ci
 npm run dev -- --host 0.0.0.0
-npm run build
-npm run preview -- --host 0.0.0.0
+npm test
 npm run lint
 npm run format:check
+npm run build
+npm run preview -- --host 0.0.0.0
 ```
 
-Open the printed URL. A phone on the same network can use the computer's LAN IP; Windows firewall may need to allow the dev server. Use the HTTPS deployment for public/device tests.
+Open the printed URL. Phones on the same network can use the LAN URL if the firewall permits it. Use production HTTPS for public testing. No backend, account or installation is required. Offline reopening is not implemented.
 
-## Play
+## Controls
 
-Enter Test World from the menu. W/Up or GO accelerates, A/D or Left/Right steers, Space or BRAKE stops, and S/Down or REV reverses after slowing down. R or RESET recovers the car. Escape or the pause button pauses; resume continues. Backgrounding or losing focus pauses and clears input. Leaving the test area automatically respawns the vehicle. The speedometer shows km/h and D/N/R; DIAGNOSTICS shows signed velocity, steering and wheel contacts. Settings selects low or balanced graphics. Rotate to landscape for more space; portrait remains usable.
+| Action                | Keyboard                        | Touch                      |
+| --------------------- | ------------------------------- | -------------------------- |
+| Accelerate            | W / Up                          | GO                         |
+| Steer                 | A/D / Left/Right                | Arrows                     |
+| Brake                 | Space                           | BRAKE                      |
+| Reverse after slowing | S / Down                        | REV                        |
+| Handbrake / drift     | Shift + steer above 18 km/h     | DRIFT + arrow              |
+| Nitro                 | N + throttle                    | NITRO + GO                 |
+| Jump                  | J, once per press on ground     | Tap JUMP                   |
+| Air correction        | I/K pitch, Q/E roll, arrows yaw | GO / REV pitch, arrows yaw |
+| Recovery              | R                               | RESET                      |
+| Pause                 | Escape                          | Pause button               |
+
+Holding jump cannot repeat jumps on landing. Nitro lasts approximately four seconds at full capacity; regeneration takes about eleven seconds, with a small reward from scored slides. After depletion, release nitro and regain at least 12% before activating again. Boost applies wheel propulsion only on the ground; jumps and ramps preserve ballistic momentum under gravity.
+
+Test zone selects the circuit, drift pad or ramp lane and resets the car there. Reset clears local stunt scores and restores energy. The drift pad has an entrance from the circuit's first straight. The ramp lane rises to an elevated platform with a descent; the circuit also has a shorter launch ramp.
+
+Settings adjusts steering, camera response, visual effects, shake, volume, and swapped control sides. Preferences persist locally when browser storage is available. Zero shake disables shake; zero visual effects disables particles, exhaust and FOV effects. Browser audio is initialized by Play/Resume and suspended outside gameplay. Sounds are lightweight procedural synthesis, not recordings.
 
 ## Architecture
 
-- `src/App.tsx`: loading/menu/gameplay/pause/error lifecycle and interface.
-- `src/game/rendering`: responsive WebGL canvas, lighting, diagnostics.
-- `src/game/input`: normalized controls; independently keyed sources prevent stuck keys.
-- `src/game/vehicle`: raycast controller, tuning, wheel animation and telemetry.
-- `src/game/camera`: smoothed configurable third-person camera.
-- `src/game/world`: procedural terrain, road, props and physical test cubes.
-- `src/game/assets`: asynchronous GLTF loader with fallback.
-- `src/game/config.ts`: physics timestep and graphics presets.
-- `src/game/networking`: documented future integration boundary.
-- `public/assets`: models, textures, audio, animations, environments.
-- `architecture.md`: product plan and future system boundaries.
+- `src/App.tsx`: loading/menu/game/pause/error lifecycle and multi-touch controls.
+- `src/game/input`: normalized controls shared by keyboard, touch and future adapters.
+- `src/game/vehicle/Vehicle.tsx`: one rigid body, four wheel rays, force/torque integration and post-step telemetry.
+- `src/game/vehicle/arcade.ts`: fixed-step drift, jump and energy transitions.
+- `src/game/vehicle/tuning.ts` and `arcadeTuning.ts`: SI-unit tuning, handling, suspension, boost, drift, air and landing constants.
+- `src/game/vehicle/state.ts`: transient telemetry, compatible state flags and recovery zones.
+- `src/game/camera`: speed/boost FOV, drift look-ahead, air follow and obstruction queries.
+- `src/game/rendering`: canvas, diagnostics, bounded smoke/dust/skid pools.
+- `src/game/audio`: user-activated Web Audio engine and short effect voices.
+- `src/game/settings`: versioned optional local preferences.
+- `src/game/world`: circuit, instanced barriers, drift pad, convex ramps and elevated platform.
+- `src/ui`: HUD and settings controls.
+- `src/game/assets`: reusable async GLTF loading/fallback; `public/assets`: future models/textures/audio/animation/environment files.
+- `architecture.md`: product and development reference.
 
-Rapier owns collision and gravity at 60 Hz with interpolation. Four raycast wheels apply suspension, traction, engine and braking forces. React owns screen state; per-step movement stays outside React. Diagnostics update once per second. Memory means JS heap only when Chromium exposes it, not total GPU/device memory. Low quality caps DPR at 1 with no shadows; balanced caps at 1.5 with 1024px shadows. Geometry is procedural with no production asset downloads. Physics pauses in menus while rendering continues to display the scene.
+Rapier runs at 60 Hz with interpolation. React does not own per-step vehicle state; the HUD samples at 10 Hz. Grounded, jumping, airborne, landing and recovery are movement states; braking, drifting and boosting are compatible flags. Drift reduces rear grip gradually and restores it gradually. Scoring requires speed and a controlled slip angle, with score banking when grip recovers.
 
-## Deployment
+Phase 3 replaces the Phase 2 pitch/roll locks with low chassis mass placement, angular damping and soft upright torques. Air control is weaker than ground stabilization. Landing compression and vertical damping use real contact transitions. Severe crashes are possible; RESET is always available. Group 2 barriers/obstacles collide with the chassis but are excluded from group 1 wheel-support queries to prevent wall climbing.
 
-Vercel uses `npm run build` and `dist` (configured in vercel.json). Connect this GitHub repository to a Vercel Vite project. Production branch is main; pushes to development/feature branches create previews. GitHub Actions checks lint, formatting, and the strict production build. Keep .env files, node_modules, dist, browser reports and .vercel out of Git. No secrets are needed for this client-only foundation.
+Low quality caps DPR at 1 and disables shadows; balanced caps at 1.5 with 1024px shadows. There are 48 pooled smoke/dust particles and 80 reusable skid marks, with no unbounded particle spawning. Frame-rate diagnostics update once a second; reported memory is JS heap where exposed, not total GPU/device memory.
 
-## Development standards
+## Verification
 
-Use typed contracts and reusable components. Add new input adapters through the controls interface, not inside physics. Keep camera, rendering, physics, and gameplay concerns separate. Document asset licenses. Profile before raising detail. Test lifecycle interruptions and pointer cancellation when changing controls. Preserve touch fallback for future camera controls. See architecture.md before adding later systems.
+`npm test` runs state tests for boost depletion/rearm, jump edge/cooldown rules, drift/boost overlap, score banking and fixed-step resource consistency. GitHub CI runs these tests, lint, format and production build on pushes/PRs.
 
-## Verification limits
+`arcade-check.mjs` checks the actual browser simulation: acceleration with/without boost, jumping, air correction and landing, drift/recovery, ramps, audio lifecycle, simultaneous touch input, settings, and phone layouts. Start a fresh dev server and set `DEV_URL` if not using port 5173. A fresh server avoids timestamped hot-reload module duplicates in telemetry imports. Install Playwright Chromium first (`npx playwright install chromium`). `driving-check.mjs` retains Phase 2 handling checks; `verify-production.mjs` checks the public build.
 
-A real 4 GB Android device is required to certify the 30 FPS target and sustained thermal behavior. Desktop/mobile emulation does not establish that performance. Offline reopening/PWA caching is not implemented in Phase 1. The interface uses system fonts and needs no font service. No login or game server is required.
+Actual 4 GB Android touch handling, sustained 30 FPS, memory pressure and thermal behavior still require physical-device testing. Automated desktop/mobile layouts do not certify phone performance. Current JS is approximately 1.18 MB gzipped; further download/graphics budgets should follow phone measurements. Dependency deprecation warnings are known; no new page errors were observed in the Phase 3 automated flow.
 
-## Deployment
+## Deployment and future work
 
-Production: https://aerorun-lilac.vercel.app
-Repository (private): https://github.com/Hamza-khan0/aerorun
-
-Vercel builds `main` for production and other pushed branches for previews. The `development` branch is available for subsequent work. Build output is `dist`; settings are in `vercel.json`. GitHub Actions checks clean install, lint, format, and production build. Reconnect/import the repository through Vercel if setting up another project. No environment variables are required for Phase 1.
-
-Validation: local interaction checks pass via `node smoke.mjs` (dev server running; `npx playwright install chromium` first). `node verify-production.mjs` checks the public launch flow. Actual Android device/thermal validation remains outstanding. Automated browser FPS varies with host/GPU emulation and cannot certify the phone target.
-
-## Phase 2 controls and vehicle model
-
-The car now uses Rapier's four-wheel raycast vehicle controller: suspension springs and damping, engine forces, braking impulses, and lateral tire grip act on a single 650 kg rigid body. CCD, a lowered center of mass, angular damping and contact-dependent upright assistance support collision stability. Free pitch/roll allow suspension to follow the small test rise. No forced position or velocity steering is used during normal driving.
-
-- W / Up / GO: forward throttle.
-- S / Down / REV: brake forward momentum, then reverse at low speed.
-- Space / BRAKE: brake without automatically reversing.
-- A/D or Left/Right: speed-sensitive smoothed steering, including reverse steering.
-- R / RESET: recover at the start straight with velocity cleared.
-- DIAGNOSTICS: toggle signed velocity, steering angle, throttle and wheel contacts.
-
-Tune SI-unit parameters in `src/game/vehicle/tuning.ts`. The current engine tapers toward 30 m/s forward and 8 m/s reverse; these are propulsion targets, not hard clamps on impact/downhill velocity. Wheel meshes follow suspension length, rotate with distance and steer at the front axle. The chase camera raycasts against fixed scenery to shorten its boom at obstructions. Track barriers share one instanced draw call and one static body with box colliders.
-
-`node driving-check.mjs` runs local browser driving checks; set DEV_URL to the fresh dev server URL when using a port other than 5173. Start with a fresh dev server so hot-module timestamps do not create a separate telemetry module in the test. Physical Android playtesting and sustained 30 FPS certification remain pending.
-
-For Phase 2 the chassis stays upright through Rapier rotation constraints. This is intentional arcade ground handling; it is not a full vehicle dynamics simulator. Suspension queries ignore barrier/obstacle tops to avoid wall climbing. Flight will need a new rotation policy.
+Vercel builds `main` for production and other pushed branches for previews. Output is `dist`; configuration is `vercel.json`. No environment variables are required. Use focused feature branches for further work. Physics/input changes must preserve pause, focus-loss cleanup, touch cancellation and recovery. Keep asset ownership explicit and record future asset licenses. Profile before increasing scene complexity. Consult `architecture.md` before adding wings/flight, races, streaming, accounts or multiplayer.
