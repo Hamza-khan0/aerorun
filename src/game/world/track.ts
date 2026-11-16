@@ -35,13 +35,13 @@ export function trackSample(i: number, offset = 0) {
     yaw: Math.atan2(tangent.x, tangent.z),
   };
 }
-export function makeRoad() {
+export function makeRoad(width = trackWidth, height = 0.025) {
   const vertices: number[] = [],
     indices: number[] = [];
   for (let i = 0; i <= trackSegments; i++) {
     for (const side of [-1, 1]) {
-      const p = trackSample(i, (side * trackWidth) / 2);
-      vertices.push(p.x, p.y, p.z);
+      const p = trackSample(i, (side * width) / 2);
+      vertices.push(p.x, height, p.z);
     }
   }
   for (let i = 0; i < trackSegments; i++) {

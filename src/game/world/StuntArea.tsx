@@ -73,7 +73,7 @@ function Ramp({
       rotation={[0, reverse ? Math.PI : 0, 0]}
     >
       <mesh geometry={geometry} receiveShadow>
-        <meshStandardMaterial color="#6b8180" />
+        <meshStandardMaterial color="#607f94" />
       </mesh>
     </RigidBody>
   );
@@ -83,22 +83,22 @@ export function StuntArea() {
     <group>
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[28, 0.03, 12]}>
         <circleGeometry args={[17, 40]} />
-        <meshStandardMaterial color="#435d60" />
+        <meshStandardMaterial color="#3d6474" />
       </mesh>
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[14, 0.032, 12]}>
         <planeGeometry args={[28, 16]} />
-        <meshStandardMaterial color="#435d60" />
+        <meshStandardMaterial color="#3d6474" />
       </mesh>
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[28, 0.04, 12]}>
         <ringGeometry args={[12.8, 13, 40]} />
-        <meshBasicMaterial color="#d8f584" />
+        <meshBasicMaterial color="#fff0be" />
       </mesh>
       <Ramp x={0} z={-18} width={9} length={8} height={1} />
       <Ramp x={30} z={-5} width={10} length={12} height={2} />
       <RigidBody type="fixed" colliders="cuboid" position={[30, 1.9, -17]}>
         <mesh receiveShadow>
           <boxGeometry args={[10, 0.2, 12]} />
-          <meshStandardMaterial color="#526e70" />
+          <meshStandardMaterial color="#607f94" />
         </mesh>
       </RigidBody>
       <Ramp x={30} z={-29} width={10} length={12} height={2} reverse />

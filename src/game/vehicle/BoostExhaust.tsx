@@ -9,18 +9,42 @@ export function BoostExhaust() {
     if (!root.current) return;
     root.current.visible =
       (p.boost > 0.04 || p.jetPower > 0.05) && drivingSettings.effects > 0;
-    root.current.scale.z =
-      (0.4 + p.boost * 1.7 + p.jetPower * 0.8) *
-      (1 + Math.sin(clock.elapsedTime * 40) * 0.12) *
-      drivingSettings.effects;
+    root.current.position.y = -0.08 - p.wingDeployment * 0.18;
+    const length =
+      (0.3 + p.jetPower * 0.55 + p.boost * 0.8) *
+      (0.5 + drivingSettings.effects * 0.5) *
+      (1 + Math.sin(clock.elapsedTime * 37) * 0.08);
+    root.current.children.forEach((group) => {
+      group.children.forEach((mesh, i) => {
+        const size = length * (i === 0 ? 1 : 0.65);
+        mesh.scale.y = size;
+        mesh.position.z = size * 0.5;
+      });
+    });
   });
   return (
-    <group ref={root}>
-      {[-0.55, 0.55].map((x) => (
-        <mesh key={x} position={[x, -0.05, 2]} rotation={[Math.PI / 2, 0, 0]}>
-          <coneGeometry args={[0.15, 0.9, 6]} />
-          <meshBasicMaterial color="#8deaff" transparent opacity={0.8} />
-        </mesh>
+    <group ref={root} position={[0, -0.08, 1.87]}>
+      {[-0.58, 0.58].map((x) => (
+        <group key={x} position={[x, 0, 0]}>
+          <mesh rotation={[Math.PI / 2, 0, 0]}>
+            <coneGeometry args={[0.16, 1, 6]} />
+            <meshBasicMaterial
+              color="#69e7f1"
+              transparent
+              opacity={0.8}
+              depthWrite={false}
+            />
+          </mesh>
+          <mesh rotation={[Math.PI / 2, 0, 0]}>
+            <coneGeometry args={[0.085, 1, 6]} />
+            <meshBasicMaterial
+              color="#fff1bf"
+              transparent
+              opacity={0.9}
+              depthWrite={false}
+            />
+          </mesh>
+        </group>
       ))}
     </group>
   );

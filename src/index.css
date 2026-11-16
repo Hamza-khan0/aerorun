@@ -1223,3 +1223,61 @@ footer small {
 .flight-hud span {
   line-height: 1.4;
 }
+.asset-status {
+  position: absolute;
+  bottom: 65px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #173f59e8;
+  color: #fff0be;
+  font-size: 10px;
+  padding: 8px 14px;
+  border-radius: 20px;
+  z-index: 10;
+  pointer-events: none;
+}
+.hero .eyebrow {
+  color: #ffe0a2;
+}
+.primary {
+  background: #ffe3a1;
+  color: #173f59;
+}
+.primary:hover {
+  background: #fff0be;
+}
+.mark {
+  background: #ffe3a1;
+}
+.touch.accelerate {
+  background: #ffe3a1 !important;
+  color: #173f59;
+}
+.session,
+.topbar {
+  background: #173f59cc;
+}
+.hero h1 em {
+  color: #ffe3a1;
+}
+.art-palette {
+  display: flex;
+  gap: 8px;
+}
+.art-palette button {
+  border-radius: 20px;
+  border: 2px solid #fff0be;
+  background: #ff704f;
+  width: 28px;
+  height: 28px;
+}
+
+@media (max-width: 600px) {
+  .hero h1 {
+    font-size: clamp(38px, 11.5vw, 64px);
+    letter-spacing: -2px;
+  }
+}
+.panel select {
+  font-size: 11px;
+}

@@ -4,7 +4,7 @@ const b = await chromium.launch();
 try {
   const page = await b.newPage({ viewport: { width: 844, height: 390 } });
   await page.goto(process.env.DEV_URL || "http://localhost:5173");
-  await page.getByRole("button", { name: "ENTER TEST WORLD" }).click();
+  await page.getByRole("button", { name: "PLAY NOW" }).click();
   await page.keyboard.press("f");
   await page.evaluate(async () => {
     const { controls } = await import("/src/game/input/controls.ts"),

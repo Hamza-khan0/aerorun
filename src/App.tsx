@@ -13,6 +13,7 @@ import { DrivingSettings } from "./ui/DrivingSettings";
 import { DrivingSound } from "./game/audio/DrivingSound";
 import { drivingAudio } from "./game/audio/engine";
 import { useDrivingSettings } from "./game/settings/settings";
+import { AssetStatus } from "./ui/AssetStatus";
 import { HybridControls } from "./ui/HybridControls";
 import { DrivingHud } from "./ui/DrivingHud";
 import { recovery } from "./game/vehicle/state";
@@ -85,6 +86,7 @@ export default function App() {
     <main
       className={`app ${status === "playing" ? "playing" : ""} ${preferences.leftHanded ? "left-handed" : ""}`}
     >
+      <AssetStatus />
       <DrivingSound playing={status === "playing"} />
       <Boundary onError={error}>
         <GameCanvas
@@ -104,7 +106,8 @@ export default function App() {
             setStatus("menu");
           }}
         >
-          <strong className="mark">↗</strong> AERORUN <small>HYBRID / 04</small>
+          <strong className="mark">↗</strong> AERORUN{" "}
+          <small>SUNSKIP VALLEY</small>
         </a>
         <span>
           <i /> LOCAL SESSION{" "}
@@ -137,9 +140,9 @@ export default function App() {
               </>
             ) : (
               <>
-                Made to drive.
+                Chase the sun.
                 <br />
-                <em>Born to fly.</em>
+                <em>Own the sky.</em>
               </>
             )}
           </h1>
@@ -156,10 +159,9 @@ export default function App() {
               (document.activeElement as HTMLElement)?.blur();
             }}
           >
-            {status === "paused" ? "RESUME SESSION" : "ENTER TEST WORLD"}{" "}
-            <b>↗</b>
+            {status === "paused" ? "RESUME SESSION" : "PLAY NOW"} <b>↗</b>
           </button>
-          <p className="note">PHASE 04 · DRIVE / TRANSFORM / FLY</p>
+          <p className="note">KESTREL 07 · DRIVE / TRANSFORM / FLY</p>
         </section>
       )}
       {settings && (
@@ -173,8 +175,13 @@ export default function App() {
               value={quality}
               onChange={(e) => setQuality(e.target.value as Quality)}
             >
-              <option value="low">Low · 1× resolution / no shadows</option>
-              <option value="balanced">Balanced · up to 1.5× / shadows</option>
+              <option value="low">Low · mobile priority</option>
+              <option value="medium">
+                Medium · detailed vehicle + shadows
+              </option>
+              <option value="high">
+                High · full scenery + up to 1.8× resolution
+              </option>
             </select>
           </label>
           <p>
@@ -200,7 +207,7 @@ export default function App() {
           <DrivingHud />
           <div className="session">
             <i />
-            FREE DRIVE<small>VALLEY AIRSPACE / 04</small>
+            FREE DRIVE<small>SUNSKIP VALLEY</small>
           </div>
           <button
             className="pause"
@@ -217,7 +224,7 @@ export default function App() {
       )}
       <footer>
         <div className="caption">
-          04 / VALLEY AIRSPACE<small>FIND YOUR LINE</small>
+          SUNSKIP VALLEY<small>FIND YOUR LINE</small>
         </div>
         <div className="metrics">
           <i />

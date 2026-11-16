@@ -6,6 +6,8 @@ export const drivingSettings = {
   shake: 0.35,
   volume: 0.3,
   leftHanded: false,
+  paint: "coral" as "coral" | "lagoon" | "volt",
+  adaptive: true,
   autoLevel: true,
   altitudeHold: true,
   landingAssist: true,
@@ -37,6 +39,10 @@ try {
     for (const key of ["autoLevel", "altitudeHold", "landingAssist"] as const) {
       if (typeof saved[key] === "boolean") drivingSettings[key] = saved[key];
     }
+    if (["coral", "lagoon", "volt"].includes(saved.paint))
+      drivingSettings.paint = saved.paint;
+    if (typeof saved.adaptive === "boolean")
+      drivingSettings.adaptive = saved.adaptive;
     snapshot = { ...drivingSettings };
   }
 } catch {

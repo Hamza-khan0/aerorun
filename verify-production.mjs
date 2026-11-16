@@ -3,11 +3,23 @@ import assert from "node:assert/strict";
 const browser = await chromium.launch();
 try {
   const page = await browser.newPage({ viewport: { width: 844, height: 390 } }),
-    errors = [];
+    errors = [],
+    assets = [];
+  page.on("response", (response) => {
+    if (/\.glb(?:\?|$)/.test(response.url()))
+      assets.push({
+        url: response.url(),
+        status: response.status(),
+        cache: response.headers()["cache-control"],
+      });
+  });
   page.on("pageerror", (e) => errors.push(e.message));
   await page.goto(process.env.BASE_URL || "https://aerorun-lilac.vercel.app");
-  await page.getByText("HYBRID / 04", { exact: true }).waitFor();
-  await page.getByRole("button", { name: "ENTER TEST WORLD" }).click();
+  await page
+    .locator(".topbar")
+    .getByText("SUNSKIP VALLEY", { exact: true })
+    .waitFor();
+  await page.getByRole("button", { name: "PLAY NOW" }).click();
   const phase = (state) =>
     page.waitForFunction(
       (state) =>
@@ -61,6 +73,21 @@ try {
   await page.keyboard.up("w");
   await page.screenshot({ path: "test-results/production-phase4-landed.png" });
   assert.deepEqual(errors, []);
+  assert(
+    assets.some(
+      (asset) => asset.url.includes("kestrel-mid") && asset.status === 200,
+    ),
+  );
+  assert(
+    assets.some(
+      (asset) => asset.url.includes("valley-props") && asset.status === 200,
+    ),
+  );
+  assert(
+    assets.every(
+      (asset) => asset.status === 200 && asset.cache?.includes("immutable"),
+    ),
+  );
   console.log(
     JSON.stringify({
       url: page.url(),
@@ -69,6 +96,7 @@ try {
       landed: true,
       continuedDriving: true,
       errors,
+      assets,
     }),
   );
 } finally {

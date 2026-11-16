@@ -5,8 +5,8 @@ const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
 const errors = [];
 page.on("pageerror", (e) => errors.push(e.message));
 await page.goto("http://localhost:5173");
-await page.getByRole("button", { name: "ENTER TEST WORLD" }).waitFor();
-await page.getByRole("button", { name: "ENTER TEST WORLD" }).click();
+await page.getByRole("button", { name: "PLAY NOW" }).waitFor();
+await page.getByRole("button", { name: "PLAY NOW" }).click();
 await page.keyboard.down("w");
 await page.waitForTimeout(1200);
 await page.keyboard.up("w");
@@ -35,7 +35,7 @@ await page
 await page.evaluate(() => window.dispatchEvent(new Event("blur")));
 await page.getByRole("button", { name: "RESUME SESSION" }).waitFor();
 await page.getByRole("button", { name: "SETTINGS" }).click();
-await page.getByLabel("Graphics quality").selectOption("balanced");
+await page.getByLabel("Graphics quality").selectOption("medium");
 await page.getByRole("button", { name: "DONE" }).click();
 for (const [w, h] of [
   [390, 844],

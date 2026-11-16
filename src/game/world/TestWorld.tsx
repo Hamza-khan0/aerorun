@@ -1,11 +1,21 @@
 import { useMemo, useEffect } from "react";
 import { RigidBody, CuboidCollider } from "@react-three/rapier";
-import { makeRoad, trackSample, trackSegments } from "./track";
+import { makeRoad } from "./track";
 import { StuntArea } from "./StuntArea";
 import { TrackBarriers } from "./TrackBarriers";
+import { SunskipScenery } from "../art/SunskipScenery";
+import { RaceGate } from "../art/RaceGate";
+import { TrackMarkings } from "./TrackMarkings";
 export function TestWorld() {
   const road = useMemo(() => makeRoad(), []);
-  useEffect(() => () => road.dispose(), [road]);
+  const shoulder = useMemo(() => makeRoad(14, 0.012), []);
+  useEffect(
+    () => () => {
+      road.dispose();
+      shoulder.dispose();
+    },
+    [road, shoulder],
+  );
   return (
     <group>
       <RigidBody type="fixed" colliders={false}>
@@ -16,28 +26,16 @@ export function TestWorld() {
         />
         <mesh receiveShadow position={[0, -0.4, 0]}>
           <boxGeometry args={[200, 0.8, 200]} />
-          <meshStandardMaterial color="#839e78" />
+          <meshStandardMaterial color="#83c9a0" />
         </mesh>
       </RigidBody>
       <mesh geometry={road} receiveShadow>
-        <meshStandardMaterial color="#3b5357" side={2} />
+        <meshStandardMaterial color="#344f68" side={2} />
       </mesh>
-      {Array.from({ length: trackSegments }, (_, i) => {
-        const p = trackSample(i);
-        return (
-          <group key={i}>
-            {i % 2 === 0 && (
-              <mesh
-                position={[p.x, 0.035, p.z]}
-                rotation={[-Math.PI / 2, 0, -p.yaw]}
-              >
-                <planeGeometry args={[0.13, 1.6]} />
-                <meshBasicMaterial color="#ede8bc" />
-              </mesh>
-            )}
-          </group>
-        );
-      })}
+      <mesh geometry={shoulder} receiveShadow>
+        <meshStandardMaterial color="#fff0be" side={2} />
+      </mesh>
+      <TrackMarkings />
       <TrackBarriers />
       <StuntArea />
       {[
@@ -57,40 +55,8 @@ export function TestWorld() {
           </mesh>
         </RigidBody>
       ))}
-      {Array.from({ length: 35 }, (_, i) => {
-        const x = i % 2 ? -15 - (i % 5) * 3 : 76 + (i % 3) * 4,
-          z = i * 5 - 85;
-        return (
-          <group key={i} position={[x, 0, z]}>
-            <mesh position={[0, 1, 0]}>
-              <cylinderGeometry args={[0.2, 0.3, 2, 5]} />
-              <meshStandardMaterial color="#6e6852" />
-            </mesh>
-            <mesh position={[0, 3, 0]} castShadow>
-              <coneGeometry args={[1.8, 4, 6]} />
-              <meshStandardMaterial color={i % 3 ? "#2f6d61" : "#59836b"} />
-            </mesh>
-          </group>
-        );
-      })}
-      {[-1, 1].map((x) => (
-        <mesh key={x} position={[x * 75, 5, -75]}>
-          <coneGeometry args={[23, 22, 5]} />
-          <meshStandardMaterial color="#63857e" />
-        </mesh>
-      ))}
-      <group position={[0, 0, 1]}>
-        {[-6.4, 6.4].map((x) => (
-          <mesh key={x} position={[x, 3, 0]}>
-            <boxGeometry args={[0.35, 6, 0.4]} />
-            <meshStandardMaterial color="#def47b" />
-          </mesh>
-        ))}
-        <mesh position={[0, 6, 0]}>
-          <boxGeometry args={[13.1, 0.4, 0.5]} />
-          <meshStandardMaterial color="#def47b" />
-        </mesh>
-      </group>
+      <SunskipScenery />
+      <RaceGate />
     </group>
   );
 }

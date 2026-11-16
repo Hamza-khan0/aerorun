@@ -28,6 +28,31 @@ export function DrivingSettings() {
           />
         </label>
       ))}
+      <label>
+        Vehicle paint
+        <select
+          aria-label="Vehicle paint"
+          value={s.paint}
+          onChange={(e) =>
+            setDrivingSetting(
+              "paint",
+              e.target.value as "coral" | "lagoon" | "volt",
+            )
+          }
+        >
+          <option value="coral">Sunset Coral</option>
+          <option value="lagoon">Lagoon Blue</option>
+          <option value="volt">Citrus Volt</option>
+        </select>
+      </label>
+      <label className="check-setting">
+        <input
+          type="checkbox"
+          checked={s.adaptive}
+          onChange={(e) => setDrivingSetting("adaptive", e.target.checked)}
+        />
+        Adaptive graphics
+      </label>
       <label className="check-setting">
         <input
           type="checkbox"

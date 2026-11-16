@@ -6,7 +6,7 @@ try {
     errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
   await page.goto(process.env.DEV_URL || "http://localhost:5173");
-  await page.getByRole("button", { name: "ENTER TEST WORLD" }).click();
+  await page.getByRole("button", { name: "PLAY NOW" }).click();
   const read = () =>
     page.evaluate(async () => ({
       ...(await import("/src/game/vehicle/state.ts")).vehiclePose,

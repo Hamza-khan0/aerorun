@@ -7,8 +7,8 @@ import {
   useRapier,
   type RapierRigidBody,
 } from "@react-three/rapier";
-import { useFrame } from "@react-three/fiber";
-import { Group, Quaternion, Vector3 } from "three";
+
+import { Quaternion, Vector3 } from "three";
 import { controls } from "../input/controls";
 import { vehiclePose, recovery } from "./state";
 import { vehicleTuning as t, wheelMounts } from "./tuning";
@@ -17,83 +17,12 @@ import { physicsConfig } from "../config";
 import { advanceArcade, createArcadeState } from "./arcade";
 import { arcadeTuning as a } from "./arcadeTuning";
 import { drivingSettings } from "../settings/settings";
-import { BoostExhaust } from "./BoostExhaust";
-import { TransformingWings } from "../flight/TransformingWings";
+
+import { VehicleVisual } from "../art/VehicleVisual";
 import { advanceFlight, createFlightState } from "../flight/stateMachine";
 import { applyFlightForces } from "../flight/forces";
 import { aerialRings, crossesRing } from "../flight/checkpoints";
 import { flightTuning } from "../flight/tuning";
-function CarModel() {
-  const wheels = useRef<(Group | null)[]>([]);
-  useFrame(() => {
-    wheels.current.forEach((wheel, i) => {
-      if (!wheel) return;
-      wheel.position.y = wheelMounts[i].y - vehiclePose.wheelTravel[i];
-      wheel.rotation.y = i < 2 ? vehiclePose.steer : 0;
-      wheel.children[0].rotation.x = vehiclePose.wheelSpin[i];
-    });
-  });
-  return (
-    <group>
-      <BoostExhaust />
-      <TransformingWings />
-      <mesh castShadow>
-        <boxGeometry args={[1.65, 0.42, 3.25]} />
-        <meshStandardMaterial color="#edff71" roughness={0.6} />
-      </mesh>
-      <mesh position={[0, 0.42, -0.1]} castShadow>
-        <boxGeometry args={[1.35, 0.5, 1.5]} />
-        <meshStandardMaterial color="#193d48" />
-      </mesh>
-      <mesh position={[0, 0.15, -1.45]}>
-        <boxGeometry args={[1.7, 0.18, 0.4]} />
-        <meshStandardMaterial color="#d6ec68" />
-      </mesh>
-      <mesh position={[0, 0.36, 1.35]}>
-        <boxGeometry args={[1.85, 0.12, 0.35]} />
-        <meshStandardMaterial color="#25434a" />
-      </mesh>
-      {wheelMounts.map((p, i) => (
-        <group
-          key={i}
-          position={[p.x, p.y - t.suspensionLength, p.z]}
-          ref={(el) => {
-            wheels.current[i] = el;
-          }}
-        >
-          <group>
-            <mesh rotation={[0, 0, Math.PI / 2]} castShadow>
-              <cylinderGeometry
-                args={[t.wheelRadius, t.wheelRadius, 0.25, 12]}
-              />
-              <meshStandardMaterial color="#172c34" />
-            </mesh>
-            <mesh
-              position={[Math.sign(p.x) * 0.14, 0, 0]}
-              rotation={[0, 0, Math.PI / 2]}
-            >
-              <cylinderGeometry args={[0.18, 0.18, 0.02, 6]} />
-              <meshStandardMaterial color="#bdccc0" />
-            </mesh>
-          </group>
-        </group>
-      ))}
-      {[-0.55, 0.55].map((x) => (
-        <mesh key={x} position={[x, 0.04, -1.64]}>
-          <boxGeometry args={[0.35, 0.12, 0.03]} />
-          <meshBasicMaterial color="#f5fff4" />
-        </mesh>
-      ))}
-      {[-0.55, 0.55].map((x) => (
-        <mesh key={x} position={[x, 0.04, 1.64]}>
-          <boxGeometry args={[0.35, 0.1, 0.03]} />
-          <meshBasicMaterial color="#ff795e" />
-        </mesh>
-      ))}
-    </group>
-  );
-}
-
 export function Vehicle({ active }: { active: boolean }) {
   const body = useRef<RapierRigidBody>(null),
     controller = useRef<DynamicRayCastVehicleController | null>(null);
@@ -480,7 +409,7 @@ export function Vehicle({ active }: { active: boolean }) {
         friction={0.3}
         restitution={0.02}
       />
-      <CarModel />
+      <VehicleVisual />
     </RigidBody>
   );
 }

@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { vehiclePose, recovery } from "../game/vehicle/state";
+import { renderStats } from "../game/art/renderStats";
 export function DrivingHud() {
   const [data, setData] = useState(() => ({ ...vehiclePose })),
     [debug, setDebug] = useState(false);
@@ -105,7 +106,12 @@ export function DrivingHud() {
       </div>
       {debug && (
         <output className="driving-debug">
-          VELOCITY {data.speed.toFixed(2)} m/s
+          DRAW {renderStats.draws} · TRI{" "}
+          {Math.round(renderStats.triangles / 1000)}k · RES{" "}
+          {Math.round(renderStats.scale * 100)}%<br /> GEO{" "}
+          {renderStats.geometries} · TEX {renderStats.textures} ·{" "}
+          {renderStats.lod.toUpperCase()}
+          <br /> VELOCITY {data.speed.toFixed(2)} m/s
           <br />
           STEER {((data.steer * 180) / Math.PI).toFixed(1)}°<br />
           CONTACT {data.contacts}/4 · UP {data.upY.toFixed(2)}

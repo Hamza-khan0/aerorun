@@ -1,4 +1,4 @@
-# AERORUN — Phase 4 hybrid driving and flying prototype
+# AERORUN — Sunskip Valley
 
 A mobile-first browser driving playground built with React, strict TypeScript, Vite, Three.js / React Three Fiber / Drei, and Rapier. Includes raycast driving, drifting, nitro, jumps, deployable wings, assisted takeoff, powered flight and safe landing/retraction.
 
@@ -63,7 +63,7 @@ Rapier runs at 60 Hz with interpolation. React does not own per-step vehicle sta
 
 Phase 3 replaces the Phase 2 pitch/roll locks with low chassis mass placement, angular damping and soft upright torques. Air control is weaker than ground stabilization. Landing compression and vertical damping use real contact transitions. Severe crashes are possible; RESET is always available. Group 2 barriers/obstacles collide with the chassis but are excluded from group 1 wheel-support queries to prevent wall climbing.
 
-Low quality caps DPR at 1 and disables shadows; balanced caps at 1.5 with 1024px shadows. There are 48 pooled smoke/dust particles and 80 reusable skid marks, with no unbounded particle spawning. Frame-rate diagnostics update once a second; reported memory is JS heap where exposed, not total GPU/device memory.
+Low quality caps DPR at 1 and disables mapped shadows; Medium caps at 1.4 and High at 1.8 with 1024px shadows. There are at most 64 pooled particles and 80 reusable skid marks. Frame-rate diagnostics update once a second; reported memory is JS heap where exposed, not total GPU/device memory.
 
 ## Verification
 
@@ -71,7 +71,7 @@ Low quality caps DPR at 1 and disables shadows; balanced caps at 1.5 with 1024px
 
 `arcade-check.mjs` checks the actual browser simulation: acceleration with/without boost, jumping, air correction and landing, drift/recovery, ramps, audio lifecycle, simultaneous touch input, settings, and phone layouts. Start a fresh dev server and set `DEV_URL` if not using port 5173. A fresh server avoids timestamped hot-reload module duplicates in telemetry imports. Install Playwright Chromium first (`npx playwright install chromium`). `driving-check.mjs` retains Phase 2 handling checks; `verify-production.mjs` checks the public build.
 
-Actual 4 GB Android touch handling, sustained 30 FPS, memory pressure and thermal behavior still require physical-device testing. Automated desktop/mobile layouts do not certify phone performance. Current JS is approximately 1.18 MB gzipped; further download/graphics budgets should follow phone measurements. Dependency deprecation warnings are known; no new page errors were observed in the Phase 4 automated flow.
+Actual 4 GB Android touch handling, sustained 30 FPS, memory pressure and thermal behavior still require physical-device testing. Automated desktop/mobile layouts do not certify phone performance. Current JS is approximately 1.20 MB gzipped; further download/graphics budgets should follow phone measurements. Dependency deprecation warnings are known; no new page errors were observed in the Phase 4 automated flow.
 
 ## Deployment and future work
 
@@ -85,7 +85,7 @@ Press **F / LAND** while flying to request a controlled descent. Wings remain de
 
 The bright ring is the next checkpoint. Four ordered plane crossings complete a lap; passing through the actual 3D aperture is required. Crossing the wrong way, hovering in a ring, or skipping an earlier ring does not advance the route. Checkpoints replenish some nitro/assist energy. Physical towers, a bridge and a floating obstacle extend the test space. Wing meshes are presentation elements; the existing chassis remains the collision body throughout transformation.
 
-`src/game/flight/stateMachine.ts` owns valid transitions; `forces.ts` applies fixed-step thrust/lift/drag and attitude impulses; `tuning.ts` centralizes speed, altitude, takeoff, landing and banking limits. `TransformingWings.tsx`, `AerialWorld.tsx` and `checkpoints.ts` own the visual/mechanical presentation, test airspace and swept checkpoint rules. Ground controllers still update suspension contacts, but do not apply engine forces or jump impulses during powered flight.
+`src/game/flight/stateMachine.ts` owns valid transitions; `forces.ts` applies fixed-step thrust/lift/drag and attitude impulses; `tuning.ts` centralizes speed, altitude, takeoff, landing and banking limits. `src/game/art/VehicleVisual.tsx`, `AerialWorld.tsx` and `checkpoints.ts` own the visual/mechanical presentation, test airspace and swept checkpoint rules. Ground controllers still update suspension contacts, but do not apply engine forces or jump impulses during powered flight.
 
 Normal cruise targets 18 m/s, full thrust 30 m/s and boosted full thrust 42 m/s. Climb/descent targets are bounded near +5/-4 m/s; altitude correction begins near the 48 m operating ceiling. World edges use spring/damper corrections outside ±82 m; severe escapes beyond ±145 m recover to a designated spawn. These are soft control targets rather than instantaneous velocity clamps. Absolute altitude and downward clearance (AGL) are shown separately, alongside vertical speed, wing/jet state, artificial horizon and ring progress.
 
@@ -93,6 +93,14 @@ Basic flight is unrestricted in the prototype. Nitro is limited; assist energy d
 
 Transform and jump presses are queued until a physics sample consumes them, so brief taps are reliable at low render rates. Touch actions are released when controls change context or unmount. Pause/background still clears input and suspends physics/audio; simulation state and deployment progress remain intact.
 
-`npm test` now includes 13 arcade/flight/checkpoint/input tests. `flight-check.mjs` checks the live hybrid cycle, body continuity, boost, bank, climb, touch cancellation, pause and phone layouts. `flight-route-check.mjs` uses only normalized control input to fly the four-ring route and land in the H zone; its test pilot is not shipped as a player feature. Both accept `DEV_URL` for a fresh dev server. Ground mechanics retain `arcade-check.mjs` and `driving-check.mjs` coverage. The updated public-flow check is `node verify-production.mjs`.
+`npm test` includes arcade/flight/checkpoint/input, asset-contract and adaptive-quality tests. `flight-check.mjs` checks the live hybrid cycle, body continuity, boost, bank, climb, touch cancellation, pause and phone layouts. `flight-route-check.mjs` uses only normalized control input to fly the four-ring route and land in the H zone; its test pilot is not shipped as a player feature. Both accept `DEV_URL` for a fresh dev server. Ground mechanics retain `arcade-check.mjs` and `driving-check.mjs` coverage. The updated public-flow check is `node verify-production.mjs`.
 
 Physical 4 GB Android frame rate, thermal behavior and touch comfort remain unverified. Desktop automation confirms behavior and responsive layouts, not device performance.
+
+## Sunskip Valley graphics (Phase 5)
+
+The player now drives the original Kestrel 07 cartoon coupe with rounded bodywork, animated wheels/suspension, folding wings, control surfaces and paired jet nozzles. Settings offers Sunset Coral, Lagoon Blue and Citrus Volt paint. Mint vegetation, warm rocks, navy roads, cream shoulders, checker gate, gradient sky and drifting clouds share one palette. Dust, skid marks, sparks and nozzle-attached flames reflect driving and flying.
+
+Low/Medium/High graphics cap DPR at 1/1.4/1.8, active particles at 24/40/64 and skids at 32/56/80. Low disables mapped shadows. Adaptive graphics lowers resolution and detail after sustained slow frames, with cooldown and gradual recovery; it can be disabled. Diagnostics includes draws, triangles, geometry/texture counts and vehicle LOD.
+
+Run `npm run assets:build` to regenerate GLBs; `npm test` includes 15 simulation/asset/adaptive tests. `art-check.mjs` checks paint, quality, caching, animation, responsive layouts and missing-model fallback. See [art direction](docs/art-style-guide.md) and [asset pipeline](docs/asset-pipeline.md). Nomad and Vector are exported concepts for future work. Physical Android frame rate, GPU compatibility and thermal acceptance remain pending.
