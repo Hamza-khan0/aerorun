@@ -444,3 +444,147 @@ footer small {
     min-height: 100dvh;
   }
 }
+.driving-hud {
+  position: absolute;
+  right: 5%;
+  top: 24%;
+  display: flex;
+  gap: 9px;
+  align-items: baseline;
+  text-shadow: 0 2px 12px #193b36;
+}
+.driving-hud strong {
+  font-size: 52px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -3px;
+}
+.driving-hud small {
+  font-size: 9px;
+  letter-spacing: 1px;
+}
+.gear {
+  background: #d8f584;
+  color: #193b36;
+  padding: 7px 10px;
+  border-radius: 4px;
+  font-size: 14px;
+  font-weight: bold;
+  align-self: center;
+}
+.input-lights {
+  position: absolute;
+  right: 0;
+  top: 68px;
+  display: flex;
+  gap: 10px;
+  font-size: 8px;
+}
+.input-lights span {
+  opacity: 0.35;
+}
+.input-lights .lit {
+  opacity: 1;
+  color: #d8f584;
+}
+.recovery-tools {
+  position: absolute;
+  left: 4%;
+  top: 160px;
+  display: flex;
+  gap: 8px;
+}
+.recovery-tools button {
+  padding: 10px 12px;
+  background: #193b36bb;
+  border: 1px solid #ffffff44;
+  border-radius: 5px;
+  font-size: 9px;
+}
+.recovery-tools small {
+  opacity: 0.45;
+  margin-left: 8px;
+}
+.driving-debug {
+  position: absolute;
+  left: 4%;
+  top: 205px;
+  padding: 10px;
+  background: #193b36dd;
+  font: 11px/1.8 monospace;
+  color: #d8f584;
+}
+.touch.reverse {
+  font-size: 10px;
+  min-width: 55px;
+}
+@media (max-height: 550px) and (orientation: landscape) {
+  .recovery-tools {
+    top: 110px;
+  }
+  .driving-debug {
+    top: 150px;
+  }
+  .driving-hud {
+    top: 23%;
+    right: 13%;
+  }
+  .driving-hud strong {
+    font-size: 38px;
+  }
+  .input-lights {
+    top: 50px;
+  }
+  .touch.accelerate {
+    height: 70px;
+    min-width: 65px;
+  }
+}
+@media (max-width: 500px) {
+  .recovery-tools {
+    top: 150px;
+  }
+  .driving-hud {
+    top: 24%;
+  }
+  .touches > div {
+    gap: 5px;
+  }
+  .touch {
+    min-width: 46px;
+  }
+  .touch.accelerate {
+    min-width: 55px;
+    height: 65px;
+  }
+  .touch.reverse {
+    min-width: 46px;
+  }
+  .driving-hud strong {
+    font-size: 42px;
+  }
+}
+.session,
+.driving-hud,
+.driving-debug {
+  pointer-events: none;
+}
+.recovery-tools {
+  top: 165px;
+  z-index: 2;
+}
+@media (max-height: 550px) and (orientation: landscape) {
+  .recovery-tools {
+    top: 115px;
+  }
+  .driving-debug {
+    top: 155px;
+  }
+}
+@media (max-width: 700px) and (orientation: portrait) {
+  .recovery-tools {
+    top: 150px;
+  }
+  .driving-debug {
+    top: 195px;
+  }
+}

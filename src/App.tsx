@@ -9,6 +9,8 @@ import { GameCanvas, type Metrics } from "./game/rendering/GameCanvas";
 import { controls, keys, type Action } from "./game/input/controls";
 import type { Quality } from "./game/config";
 import "./index.css";
+import { DrivingHud } from "./ui/DrivingHud";
+import { recovery } from "./game/vehicle/state";
 type Status = "loading" | "menu" | "playing" | "paused" | "error";
 class Boundary extends Component<
   { children: ReactNode; onError: () => void },
@@ -59,7 +61,11 @@ export default function App() {
   useEffect(() => {
     controls.clear();
     const down = (e: KeyboardEvent) => {
-      if (e.code === "Escape") {
+      if (e.code === "KeyR" && status === "playing") {
+        recovery.request();
+        return;
+      }
+      if (e.code === "Escape" && !e.repeat && !settings) {
         setStatus((s) =>
           s === "playing" ? "paused" : s === "paused" ? "playing" : s,
         );
@@ -88,7 +94,7 @@ export default function App() {
       document.removeEventListener("visibilitychange", interrupt);
       controls.clear();
     };
-  }, [status]);
+  }, [status, settings]);
   return (
     <main className={`app ${status === "playing" ? "playing" : ""}`}>
       <Boundary onError={error}>
@@ -110,7 +116,7 @@ export default function App() {
           }}
         >
           <strong className="mark">↗</strong> AERORUN{" "}
-          <small>FOUNDATION / 01</small>
+          <small>DRIVING / 02</small>
         </a>
         <span>
           <i /> LOCAL SESSION{" "}
@@ -165,7 +171,7 @@ export default function App() {
             <b>↗</b>
           </button>
           <p className="note">
-            PHASE 01 · FOUNDATION BUILD · FLIGHT COMING LATER
+            PHASE 02 · DRIVING PROTOTYPE · FLIGHT COMING LATER
           </p>
         </section>
       )}
@@ -203,9 +209,10 @@ export default function App() {
       )}
       {status === "playing" && (
         <>
+          <DrivingHud />
           <div className="session">
             <i />
-            FREE ROAM<small>TEST VALLEY / 01</small>
+            FREE DRIVE<small>VALLEY CIRCUIT / 02</small>
           </div>
           <button
             className="pause"
@@ -214,16 +221,16 @@ export default function App() {
           >
             Ⅱ
           </button>
-          <div className="help">WASD / ARROWS TO MOVE · ESC TO PAUSE</div>
+          <div className="help">
+            W / ↑ DRIVE · S / ↓ REVERSE · SPACE BRAKE · R RESET
+          </div>
           <div className="touches">
             <div>
               <Touch action="left">←</Touch>
               <Touch action="right">→</Touch>
             </div>
             <div>
-              <Touch action="action">
-                WINGS<small>SOON</small>
-              </Touch>
+              <Touch action="reverse">REV ↓</Touch>
               <Touch action="brake">BRAKE</Touch>
               <Touch action="accelerate">GO ↑</Touch>
             </div>
@@ -232,7 +239,7 @@ export default function App() {
       )}
       <footer>
         <div className="caption">
-          01 / TEST VALLEY<small>EXPLORE THE FOUNDATION</small>
+          02 / VALLEY CIRCUIT<small>FIND YOUR LINE</small>
         </div>
         <div className="metrics">
           <i />

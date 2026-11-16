@@ -90,11 +90,12 @@ export function GameCanvas({
           interpolate
         >
           <TestWorld />
+          <ChaseCamera />
           <Vehicle active={active} />
           <Ready onReady={onReady} />
         </Physics>
       </Suspense>
-      <ChaseCamera />
+
       <Monitor onMetrics={onMetrics} />
     </Canvas>
   );

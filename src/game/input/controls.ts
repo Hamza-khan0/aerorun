@@ -1,8 +1,10 @@
-export type Action = "left" | "right" | "accelerate" | "brake" | "action";
+export type Action =
+  "left" | "right" | "accelerate" | "brake" | "reverse" | "action";
 export interface ControlFrame {
   steer: number;
   throttle: number;
   brake: number;
+  reverse: number;
   boost: boolean;
   pitch: number;
   roll: number;
@@ -25,6 +27,7 @@ export const controls = {
       steer: Number(held("right")) - Number(held("left")),
       throttle: Number(held("accelerate")),
       brake: Number(held("brake")),
+      reverse: Number(held("reverse")),
       boost: false,
       pitch: 0,
       roll: 0,
@@ -39,7 +42,7 @@ export const keys: Record<string, Action> = {
   ArrowRight: "right",
   KeyW: "accelerate",
   ArrowUp: "accelerate",
-  KeyS: "brake",
-  ArrowDown: "brake",
-  Space: "action",
+  KeyS: "reverse",
+  ArrowDown: "reverse",
+  Space: "brake",
 };
