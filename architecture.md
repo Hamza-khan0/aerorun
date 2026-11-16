@@ -1,0 +1,186 @@
+# 3D Open-World Flying Racer — Project Architecture
+
+## Status and purpose
+
+Concept reference prepared on 2026-11-16. The project folder was empty when inspected; no game implementation or deployment exists yet. This document guides future implementation and should be updated as decisions are validated.
+
+Sources: the user's supplied development-plan text and `game_system_architecture.png`. These describe the intended product; embedded recommendations, links, timelines, and example tasks are source material, not separate instructions to execute. The current authorized work is to understand the concept and write this document. Implementation starts after the user's next instruction.
+
+## Product vision
+
+A mobile-first, cartoon-style 3D open-world racer that opens from a shared HTTPS link without an app download. One transforming vehicle drives on roads, launches from ramps, deploys wings, flies through aerial checkpoints, and lands back into driving. The central experience is a fun, seamless drive → fly → land loop.
+
+Target a real Android phone with 4 GB RAM and a mobile browser. Desktop keyboard controls will support development and desktop play. Touch controls are always available; tilt and camera gestures are optional input methods. Start with a compact explorable world and grow only within measured device limits.
+
+The eventual product includes free roam, ground races, flight challenges, solo bots, saved progress, and later 2–4-player online races. Camera steering is a distinctive optional feature, not a dependency for playing.
+
+## Architecture decisions
+
+| Concern            | Planned choice                                | Responsibility                                       |
+| ------------------ | --------------------------------------------- | ---------------------------------------------------- |
+| Application        | React + TypeScript + Vite                     | Menus, loading, settings, HUD, build                 |
+| Rendering          | Three.js through React Three Fiber            | Scene, vehicle visuals, chase camera, effects        |
+| Physics            | Rapier 3D + custom arcade controllers         | Ground contact, collisions, vehicle forces, flight   |
+| Assets             | Low-poly GLB models, optimized textures/audio | Cartoon presentation with small downloads            |
+| Camera input       | MediaPipe, worker inference where supported   | Local hand landmarks, later pose gestures            |
+| Distribution       | Vercel static web application                 | HTTPS entry point and versioned assets               |
+| Offline reopening  | Optional service worker / PWA cache           | Previously downloaded game and selected world assets |
+| Multiplayer, later | Colyseus on a persistent Node.js service      | Rooms, authoritative races, WSS synchronization      |
+| Accounts, later    | Optional Supabase                             | Authentication, progression, leaderboards            |
+
+These are planned choices, not installed dependencies. Verify current APIs, compatibility, hosting capabilities, and library versions when implementing each integration. In particular, do not rely on the source document's dated claim about Vercel WebSocket support; the design uses a separate persistent multiplayer service regardless.
+
+## Runtime boundaries and data flow
+
+```mermaid
+flowchart TD
+  Host[Vercel: application and assets] --> Shell[React shell and loading]
+  Host --> World[World sectors and asset lifecycle]
+  Cache[Optional offline cache] --> World
+  Touch[Touch / keyboard / optional tilt] --> Input[Control adapter]
+  Camera[Opt-in camera frames] --> Worker[MediaPipe worker]
+  Worker --> Gestures[Calibration and gesture mapping]
+  Gestures --> Input
+  Shell --> Game[Fixed-step gameplay simulation]
+  Input --> Game
+  World --> Physics[Rapier and arcade vehicle forces]
+  Game <--> Physics
+  World --> View[Three.js / React Three Fiber view]
+  Game --> View
+  Game --> HUD[HUD snapshot]
+  Game <-->|Online mode only| Rooms[Colyseus authoritative rooms]
+  Rooms --> Results[Optional persisted verified results]
+```
+
+The browser owns solo gameplay: input, simulation, rendering, bots, world loading, and local saves. A game server is unnecessary for solo play. Initial loading still needs connectivity; reopening with no network requires a completed cache of the application and required assets. Do not describe uncached content as available offline.
+
+React owns interface state and lifecycle. High-frequency simulation state lives outside React component state. Rendering reads simulation snapshots and interpolates between fixed steps. HUD updates should be bounded rather than forcing a React render on every physics update.
+
+## Core systems and contracts
+
+### Input
+
+Every input source produces the same normalized control frame: steering, throttle, brake, boost, pitch, roll, and transformation request. Axes have documented ranges, buttons distinguish held values from one-shot actions, and frames carry sequence/timing information where needed for networking.
+
+Keep source-specific calibration, smoothing, dead zones, and permissions inside input adapters. Select an active control source explicitly; avoid competing sources unexpectedly controlling the vehicle. Clear held inputs on interruption, focus loss, or tracking loss. Keep touch fallback accessible.
+
+### Simulation and vehicle
+
+Use a fixed simulation timestep independent of rendering. Begin within the proposed 30–60 Hz range and select the actual rate through device benchmarks. Cap catch-up work after stalls and handle page visibility changes so backgrounding does not cause a large simulation jump.
+
+One vehicle entity owns its physical body and movement state. Suggested states are `grounded`, `deploying`, `flying`, and `landing`; explicit transition rules prevent duplicate bodies, abrupt velocity resets, or inconsistent controls. Ground contact can be lost without automatically granting powered flight. Tune takeoff eligibility, wing timing, lift, thrust, banking, drag, boost, and landing recovery through the prototype.
+
+Ground mode supplies arcade steering, grip, braking, suspension, drifting, and ramp handling. Flight mode applies custom forces through the physics body. Physics owns movement and collision resolution; visual wing animation and camera effects follow simulation state without directly moving the physical body.
+
+### Gameplay and camera
+
+Gameplay owns mode selection, spawn/reset, ordered checkpoints, laps, timers, score, completion, and pause. Race progress must follow checkpoint order and crossing rules. Keep race definitions data-driven so roads and sky rings can share a challenge system.
+
+The chase camera is separate from vehicle physics. It follows interpolated vehicle state, supports ground/flight transitions, and should avoid terrain clipping. Camera shake and other effects must remain optional and inexpensive.
+
+### World and assets
+
+Build the first track and flight loop with simple geometry before committing to production art. Expand into a small world of sectors containing terrain, roads, ramps, rings, props, collision definitions, and later bot routes.
+
+World streaming owns sector loading/unloading, distance-based detail, visibility culling, and resource disposal. Maintain collision coverage ahead of the vehicle, including at flight speed. Do not unload nearby support surfaces. Use shared assets with explicit ownership so unloading one sector does not dispose resources still in use elsewhere.
+
+### Camera gestures
+
+Request camera permission only after a user action explaining the feature. Start with front-camera two-hand air steering, preferably with the phone on a stand. Calibrate before enabling steering. Add body leaning and gesture boost only after this works reliably.
+
+Start near 320×240 input and 10–15 detections/second. Prefer worker inference where supported and avoid accumulating stale frames. Send landmarks or normalized gestures to the game; keep video frames on-device. Denied permission, unavailable workers, lost tracking, and excessive inference cost must lead to a usable touch-control fallback. Stop camera tracks and inference when disabled.
+
+### Saves and offline delivery
+
+Store solo settings and progress locally with a versioned schema and safe defaults for missing or invalid data. Choose browser storage according to save size when implementing it. Cloud sync and login come later and must not block solo play.
+
+Use versioned asset manifests and explicit cache readiness. Test cache updates, incomplete downloads, storage eviction, and recovery. True offline replay covers only cached content; online rooms and cloud services require connectivity.
+
+### Multiplayer boundary — deferred
+
+Add online play only after the solo drive/fly/land loop is stable. A dedicated Colyseus service owns lobbies, room codes, race ticks, accepted inputs, checkpoint validation, race outcomes, disconnects, and reconnect policy.
+
+Clients submit sequenced inputs and receive compact authoritative snapshots. Plan local prediction/reconciliation for the player and interpolation for remote vehicles. Shared simulation/race contracts should avoid browser-only dependencies, but identical deterministic replay across devices must not be assumed without testing.
+
+The server must validate plausible movement and race progress rather than trust client scores or positions. Persist competitive results through trusted server code. Accounts and leaderboards are optional additions; no privileged credentials belong in browser bundles.
+
+## Proposed source organization
+
+Create these boundaries incrementally as implementation requires them:
+
+```text
+src/
+  app/                 # Entry point, screens, settings, loading
+  game/
+    core/              # Fixed-step loop, lifecycle, simulation snapshots
+    input/             # Shared controls and touch/keyboard/tilt adapters
+    vehicle/           # Ground/flight controllers and transitions
+    physics/           # Rapier setup, colliders, queries
+    world/             # Sector data, streaming, asset ownership
+    gameplay/          # Free roam, races, checkpoints, scores
+    rendering/         # Scene, vehicle presentation, camera, effects
+    ai/                # Later solo bot controllers
+    tracking/          # Later MediaPipe worker and gesture mapping
+    persistence/       # Versioned local settings/progress
+    networking/        # Later room client and reconciliation
+  ui/                  # HUD and reusable controls
+  shared/              # Data types and portable gameplay contracts
+public/
+  assets/              # Versioned models, textures, audio
+server/                # Later dedicated multiplayer service
+```
+
+## Performance targets
+
+| Area                 | Initial target / constraint                                       |
+| -------------------- | ----------------------------------------------------------------- |
+| Low-quality gameplay | Stable, responsive 30 FPS on the selected 4 GB Android test phone |
+| Simulation           | Fixed 30–60 Hz; choose using profiling                            |
+| Camera inference     | Approximately 10–15 Hz at an initial 320×240                      |
+| Visual style         | Low-poly geometry, simple cartoon materials                       |
+| World memory         | Small progressive sectors; dispose unused resources               |
+| Online scale         | Begin with 2–4 players per room                                   |
+| Controls             | Touch available even when tracking fails                          |
+
+RAM capacity alone does not establish GPU/browser performance. Record the actual phone, browser, frame times, memory behavior, load times, and thermal behavior. Establish numerical asset, draw-call, texture, and download budgets from the first measured prototype rather than inventing guarantees now.
+
+Use adjustable pixel ratio, view distance, shadows, effects, and camera workload. Avoid expensive post-processing and heavy dynamic shadows on the low preset. Reduce work with sustained frame-time pressure and use hysteresis to avoid rapid quality changes. Performance work runs through every phase.
+
+## Development sequence and acceptance gates
+
+| Phase           | Deliverable                                                        | Completion evidence                                       |
+| --------------- | ------------------------------------------------------------------ | --------------------------------------------------------- |
+| 0 — Scope       | Technical blueprint, controls, first map, benchmark device         | Direction and immediate prototype scope agreed            |
+| 1 — Foundation  | Vite/React/TypeScript, canvas, loading, touch UI, deployment setup | App builds and launches from an HTTPS game link           |
+| 2 — Driving     | Vehicle, collisions, ground track, chase camera, checkpoints       | A complete playable ground race                           |
+| 3 — Flying      | Wings, transformation, flight forces, landing, sky rings           | Repeatable drive → fly → land loop                        |
+| 4 — World       | Small cartoon environment with sectors and exploration             | Free exploration with stable loading and collisions       |
+| 5 — Tracking    | Permission flow, calibration, hand steering, fallback              | Camera steering works and failure preserves playability   |
+| 6 — Solo modes  | Free roam, ground/flight challenges, bots, local progress          | Complete solo experience; cached replay tested if enabled |
+| 7 — Multiplayer | Rooms, synchronization, validation, reconnect handling             | 2–4 phones complete a shared race                         |
+| 8 — Polish      | Garage, vehicles/skins, sound, effects, menus                      | Cohesive playable experience                              |
+| 9 — Release QA  | Device, thermal, lifecycle, tracking, network checks               | Release candidate meets measured budgets                  |
+| 10 — Release    | Production hosting, monitoring, release checks                     | Verified public share link                                |
+
+The initial prototype ends after Phase 3. The solo beta follows Phase 6; the online beta follows Phase 7. Source estimates of weeks/months are indicative only, not project commitments.
+
+## Verification approach
+
+Use focused automated checks for simulation transitions, normalized input, ordered checkpoint progression, and save migration as those systems appear. Use build/type checks for integration. Validate handling and visual behavior through playtesting, then measure on a physical target Android phone; desktop performance alone is insufficient.
+
+Exercise touch input, takeoff/landing, collision recovery, reset, pause/resume, background/foreground, resize/orientation, and context-loss recovery. Later verify camera denial/tracking loss, offline cold reopening and updates, and multiplayer latency/disconnect/reconnect. Each phase needs its own acceptance evidence before marking it complete.
+
+## Open decisions for implementation
+
+- Exact benchmark phone/browser and preferred phone orientation.
+- Initial touch layout, transformation action, and optional tilt behavior.
+- First track/world theme, vehicle silhouette, and handling feel.
+- Exact physics frequency and measured graphics/download budgets.
+- Asset sources/licenses and production art pipeline.
+- Timing of offline installation, account sync, and multiplayer host selection.
+
+Resolve routine reversible choices during prototyping and record consequential changes here. Do not let later infrastructure block the first playable loop.
+
+## Next work when the user starts implementation
+
+Build Phase 1 and the first driving prototype: minimal web foundation, simple test track, controllable vehicle, chase camera, touch/keyboard input, reset, and a useful HUD. Verify the local build and handling, then establish mobile deployment/device evidence. Add flight before expanding world complexity. No implementation has been started by writing this document.

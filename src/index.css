@@ -1,0 +1,446 @@
+:root {
+  font-family: Arial, sans-serif;
+  color: #f5f5e9;
+  background: #293e40;
+  font-synthesis: none;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+}
+button,
+a,
+select {
+  -webkit-tap-highlight-color: transparent;
+}
+button {
+  font: inherit;
+  cursor: pointer;
+  color: inherit;
+  border: 0;
+}
+button:focus-visible,
+a:focus-visible {
+  outline: 3px solid #edff93;
+  outline-offset: 4px;
+}
+.app {
+  height: 100dvh;
+  min-height: 420px;
+  position: relative;
+  overflow: hidden;
+  touch-action: none;
+  user-select: none;
+}
+.app > div:first-child {
+  position: absolute !important;
+  inset: 0;
+}
+.shade {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, #102526ed, #10252666 48%, transparent 80%),
+    linear-gradient(0deg, #102526aa, transparent 25%);
+  pointer-events: none;
+}
+.playing .shade {
+  background: linear-gradient(0deg, #10252688, transparent 25%);
+}
+header {
+  position: absolute;
+  top: 30px;
+  left: 4%;
+  right: 4%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+header a {
+  color: inherit;
+  text-decoration: none;
+  font-weight: 800;
+  letter-spacing: 2px;
+  font-size: 20px;
+}
+.mark {
+  background: #d8f584;
+  color: #294a3c;
+  display: inline-block;
+  padding: 6px 10px;
+  margin-right: 10px;
+  font-size: 24px;
+}
+header small {
+  font-size: 8px;
+  color: #c0cdb8;
+  margin-left: 20px;
+  letter-spacing: 1px;
+}
+header > span {
+  font-size: 9px;
+  letter-spacing: 1px;
+}
+header button {
+  background: none;
+  margin-left: 25px;
+  font-size: 9px;
+  letter-spacing: 1px;
+}
+i {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  background: #d8f584;
+  border-radius: 50%;
+  margin-right: 8px;
+}
+.hero {
+  position: absolute;
+  left: 8%;
+  top: 25%;
+}
+.eyebrow {
+  font-size: 9px;
+  letter-spacing: 2px;
+  font-weight: 600;
+  color: #d8f584;
+}
+h1 {
+  font-size: clamp(54px, 6.7vw, 100px);
+  line-height: 1;
+  letter-spacing: -5px;
+  margin: 28px 0;
+  font-weight: 800;
+}
+h1 em {
+  color: #d8f584;
+  font-style: normal;
+}
+.intro {
+  font-size: 13px;
+  line-height: 1.8;
+  color: #ccd5c7;
+  margin-bottom: 28px;
+}
+.primary {
+  background: #d8f584;
+  color: #233f34;
+  border-radius: 3px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  padding: 18px 24px;
+  min-width: 235px;
+  display: flex;
+  justify-content: space-between;
+  gap: 35px;
+}
+.primary:hover {
+  background: #e8ffa4;
+}
+.primary b {
+  font-size: 18px;
+  line-height: 12px;
+}
+.note {
+  font-size: 8px;
+  letter-spacing: 1px;
+  color: #d6e0c777;
+  margin-top: 20px;
+}
+footer {
+  position: absolute;
+  bottom: 28px;
+  left: 4%;
+  right: 4%;
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  font-size: 9px;
+  letter-spacing: 1px;
+  pointer-events: none;
+}
+.caption {
+  border-left: 2px solid #d8f584;
+  padding-left: 12px;
+}
+footer small {
+  display: block;
+  font-size: 8px;
+  opacity: 0.4;
+  margin-top: 7px;
+}
+.metrics {
+  font-size: 9px;
+  color: #d8e5da99;
+}
+.metrics b {
+  color: #eff3e7;
+}
+.slogan {
+  text-align: right;
+  font-size: 8px;
+  color: #e1e9dd99;
+}
+.panel {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  padding: 32px;
+  background: #193b36fa;
+  border: 1px solid #d8f58444;
+  border-radius: 12px;
+  width: min(420px, 90vw);
+  box-shadow: 0 20px 100px #0005;
+}
+.panel h2 {
+  font-size: 32px;
+  margin: 15px 0;
+}
+.panel p {
+  font-size: 13px;
+  line-height: 1.8;
+  color: #c6d6cb;
+}
+.panel label {
+  font-size: 12px;
+  display: grid;
+  gap: 12px;
+}
+.panel select {
+  padding: 12px;
+  background: #294d43;
+  color: white;
+  border: 1px solid #8da786;
+  border-radius: 4px;
+  width: 100%;
+}
+.panel .primary {
+  margin-top: 20px;
+}
+.session {
+  position: absolute;
+  left: 4%;
+  top: 110px;
+  font-size: 12px;
+  letter-spacing: 1px;
+}
+.session small {
+  display: block;
+  margin-top: 8px;
+  opacity: 0.5;
+  font-size: 9px;
+}
+.pause {
+  position: absolute;
+  right: 4%;
+  top: 95px;
+  background: #193b3699;
+  border: 1px solid #ffffff44;
+  border-radius: 8px;
+  padding: 12px 18px;
+}
+.touches {
+  position: absolute;
+  bottom: 85px;
+  left: 4%;
+  right: 4%;
+  display: flex;
+  justify-content: space-between;
+  pointer-events: none;
+}
+.touches > div {
+  display: flex;
+  gap: 10px;
+  align-items: end;
+}
+.touch {
+  pointer-events: auto;
+  background: #203d38b3;
+  border: 1px solid #e5f4cf55;
+  min-width: 65px;
+  height: 65px;
+  border-radius: 14px;
+  font-size: 13px;
+  touch-action: none;
+}
+.touch:active {
+  background: #d8f584;
+  color: #213d35;
+}
+.touch.accelerate {
+  background: #d8f584;
+  color: #233f34;
+  min-width: 85px;
+  height: 85px;
+  font-weight: 800;
+}
+.touch.action {
+  font-size: 9px;
+  height: 48px;
+  min-width: 48px;
+  opacity: 0.6;
+}
+.touch small {
+  display: block;
+  font-size: 7px;
+  margin-top: 4px;
+}
+.help {
+  position: absolute;
+  bottom: 185px;
+  left: 4%;
+  font-size: 8px;
+  letter-spacing: 1px;
+  opacity: 0.5;
+}
+.orientation {
+  display: none;
+}
+@media (max-width: 700px) {
+  header small,
+  .slogan {
+    display: none;
+  }
+  header {
+    top: 20px;
+  }
+  header > span {
+    font-size: 0;
+  }
+  header button {
+    font-size: 8px;
+    margin-left: 0;
+  }
+  header a {
+    font-size: 16px;
+  }
+  .hero {
+    left: 6%;
+    top: 25%;
+  }
+  h1 {
+    font-size: 64px;
+    letter-spacing: -3px;
+  }
+  .intro {
+    font-size: 12px;
+  }
+  footer {
+    bottom: 20px;
+  }
+  .metrics {
+    font-size: 8px;
+    max-width: 145px;
+    text-align: right;
+  }
+  .note {
+    font-size: 7px;
+  }
+  .touch {
+    min-width: 52px;
+    height: 55px;
+  }
+  .touch.accelerate {
+    min-width: 65px;
+    height: 70px;
+  }
+  .touches > div {
+    gap: 6px;
+  }
+}
+@media (orientation: portrait) and (max-width: 700px) {
+  .orientation {
+    position: absolute;
+    bottom: 78px;
+    left: 6%;
+    display: block;
+    font-size: 10px;
+    color: #d8f584;
+  }
+  .playing .orientation {
+    bottom: 205px;
+  }
+}
+@media (max-height: 550px) and (orientation: landscape) {
+  .hero {
+    top: 23%;
+  }
+  h1 {
+    font-size: 55px;
+    margin: 15px 0;
+  }
+  .intro {
+    font-size: 11px;
+    margin-bottom: 15px;
+  }
+  .note {
+    margin-top: 12px;
+  }
+  header {
+    top: 15px;
+  }
+  footer {
+    bottom: 14px;
+  }
+  .touches {
+    bottom: 60px;
+  }
+  .help {
+    display: none;
+  }
+  .session {
+    top: 70px;
+  }
+  .pause {
+    top: 65px;
+  }
+}
+.topbar a {
+  color: inherit;
+  text-decoration: none;
+  font-weight: 800;
+  letter-spacing: 2px;
+}
+.brand-mark {
+  background: #d8f584;
+  color: #294a3c;
+  padding: 6px 10px;
+  margin-right: 10px;
+  font-size: 24px;
+}
+.world-caption small,
+.build-caption small,
+.session small {
+  display: block;
+  margin-top: 6px;
+  opacity: 0.5;
+}
+.touch-controls > div {
+  display: flex;
+  gap: 10px;
+  align-items: end;
+}
+.touch.accelerate {
+  background: #d8f584;
+  color: #233f34;
+  min-width: 85px;
+  height: 85px;
+  font-weight: 800;
+}
+.session {
+  position: absolute;
+  left: 4%;
+  top: 100px;
+  font-size: 12px;
+  letter-spacing: 1px;
+}
+@media (orientation: landscape) and (max-height: 550px) {
+  .app {
+    min-height: 100dvh;
+  }
+}
