@@ -47,4 +47,4 @@ Use typed contracts and reusable components. Add new input adapters through the 
 
 ## Verification limits
 
-A real 4 GB Android device is required to certify the 30 FPS target and sustained thermal behavior. Desktop/mobile emulation does not establish that performance. Offline reopening/PWA caching is not implemented in Phase 1. Fonts are optional external presentation resources with system fallbacks. No login or game server is required.
+A real 4 GB Android device is required to certify the 30 FPS target and sustained thermal behavior. Desktop/mobile emulation does not establish that performance. Offline reopening/PWA caching is not implemented in Phase 1. The interface uses system fonts and needs no font service. No login or game server is required.

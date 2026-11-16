@@ -184,3 +184,11 @@ Resolve routine reversible choices during prototyping and record consequential c
 ## Next work when the user starts implementation
 
 Build Phase 1 and the first driving prototype: minimal web foundation, simple test track, controllable vehicle, chase camera, touch/keyboard input, reset, and a useful HUD. Verify the local build and handling, then establish mobile deployment/device evidence. Add flight before expanding world complexity. No implementation has been started by writing this document.
+
+## Phase 1 implementation status (2026-11-16)
+
+The React/TypeScript/Vite foundation is implemented with Three.js/R3F/Drei and Rapier. It includes a procedural test valley, placeholder car with basic keyboard/touch movement, a 60 Hz physics step, a modular chase camera, menu/loading/pause/error states, low/balanced settings, and once-per-second FPS/frame-time/optional JS-heap diagnostics. Shared controls reserve pitch/roll/boost/transformation fields for future phases. A reusable GLTF component provides asynchronous loading and fallback; production assets are not yet supplied.
+
+GitHub: https://github.com/Hamza-khan0/aerorun (private). Main is the production branch; use feature branches for preview deployments. Local build, strict type checks, lint and format checks pass. Browser smoke checks exercise movement, ground support, pause, pointer cancellation, focus loss, graphics settings, and portrait/landscape resizing. Run `node smoke.mjs` against the local dev server after installing Playwright Chromium.
+
+Pending completion evidence: Vercel public HTTPS deployment and actual 4 GB Android performance/thermal validation. Do not mark Phase 1 fully complete until these are verified. The initial compressed JS is approximately 1.17 MB; dependency deprecation warnings remain. Driving remains a simple placeholder; advanced driving, flight, world streaming, camera tracking, accounts, multiplayer, and offline reopening remain later work.

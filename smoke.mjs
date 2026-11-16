@@ -16,12 +16,15 @@ const pose = await page.evaluate(async () => ({
 assert(pose.z < 7, "keyboard moves body");
 assert(pose.y > 0, "ground collider supports body");
 await page.getByRole("button", { name: "Pause game" }).click();
-const z = pose.z;
+await page.waitForTimeout(100);
+const z = await page.evaluate(
+  async () => (await import("/src/game/vehicle/state.ts")).vehiclePose.z,
+);
 await page.waitForTimeout(300);
 const paused = await page.evaluate(
   async () => (await import("/src/game/vehicle/state.ts")).vehiclePose.z,
 );
-assert(Math.abs(paused - z) < 1, "pause freezes body");
+assert.equal(paused, z, "pause freezes body");
 await page.getByRole("button", { name: "RESUME SESSION" }).click();
 await page
   .getByRole("button", { name: "accelerate", exact: true })
