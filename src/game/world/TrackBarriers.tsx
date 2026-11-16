@@ -16,7 +16,12 @@ const barriers = Array.from({ length: trackSegments }, (_, i) =>
   }),
 )
   .flat()
-  .filter((b) => !(b.x > 3 && b.x < 10 && b.z > 2 && b.z < 24));
+  .filter(
+    (b) =>
+      !(b.x > 3 && b.x < 10 && b.z > 2 && b.z < 24) &&
+      !(Math.abs(b.x) < 10 && b.z < -22) &&
+      !(Math.abs(b.z) < 10),
+  );
 /** One draw call for all barriers; one fixed body with simple box colliders. */
 export function TrackBarriers() {
   const mesh = useRef<InstancedMesh>(null);

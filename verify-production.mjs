@@ -4,8 +4,15 @@ const browser = await chromium.launch();
 try {
   const page = await browser.newPage({ viewport: { width: 844, height: 390 } }),
     errors = [],
-    assets = [];
+    assets = [],
+    sectors = [];
   page.on("response", (response) => {
+    if (/\/assets\/.*\.json(?:\?|$)/.test(response.url()))
+      sectors.push({
+        url: response.url(),
+        status: response.status(),
+        cache: response.headers()["cache-control"],
+      });
     if (/\.glb(?:\?|$)/.test(response.url()))
       assets.push({
         url: response.url(),
@@ -84,6 +91,12 @@ try {
   await page.screenshot({ path: "test-results/production-phase5-landed.png" });
   assert.deepEqual(errors, []);
   assert(
+    sectors.length > 0 &&
+      sectors.every((s) => s.status === 200 && s.cache?.includes("immutable")),
+  );
+  await page.getByRole("button", { name: /MAP ·/ }).click();
+  await page.getByLabel("World map with roads and player").waitFor();
+  assert(
     assets.some(
       (asset) => asset.url.includes("kestrel-mid") && asset.status === 200,
     ),
@@ -107,6 +120,7 @@ try {
       continuedDriving: true,
       errors,
       assets,
+      sectorDownloads: sectors.length,
     }),
   );
 } finally {

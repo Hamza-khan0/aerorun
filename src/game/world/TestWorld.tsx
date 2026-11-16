@@ -1,5 +1,5 @@
 import { useMemo, useEffect } from "react";
-import { RigidBody, CuboidCollider } from "@react-three/rapier";
+import { RigidBody } from "@react-three/rapier";
 import { makeRoad } from "./track";
 import { StuntArea } from "./StuntArea";
 import { TrackBarriers } from "./TrackBarriers";
@@ -18,17 +18,6 @@ export function TestWorld() {
   );
   return (
     <group>
-      <RigidBody type="fixed" colliders={false}>
-        <CuboidCollider
-          args={[100, 0.4, 100]}
-          position={[0, -0.4, 0]}
-          friction={1}
-        />
-        <mesh receiveShadow position={[0, -0.4, 0]}>
-          <boxGeometry args={[200, 0.8, 200]} />
-          <meshStandardMaterial color="#83c9a0" />
-        </mesh>
-      </RigidBody>
       <mesh geometry={road} receiveShadow>
         <meshStandardMaterial color="#344f68" side={2} />
       </mesh>

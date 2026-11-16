@@ -1,3 +1,4 @@
+import { worldState } from "../openworld/data";
 import { vehiclePose as p } from "../vehicle/state";
 import { drivingSettings as settings } from "../settings/settings";
 let context: AudioContext | null = null,
@@ -119,6 +120,17 @@ export function tickAudio() {
     now,
     0.08,
   );
+  if (Math.random() < 0.02)
+    burst(
+      worldState.sound === "tunnel"
+        ? 90
+        : worldState.sound === "city"
+          ? 420
+          : 1100,
+      0.35,
+      0.003,
+      true,
+    );
   if (p.drifting) burst(2000, 0.12, 0.025, true);
   else if (p.braking && Math.abs(p.speed) > 2) burst(1400, 0.1, 0.014, true);
   else if (Math.abs(p.speed) > 3 && p.contacts > 0)

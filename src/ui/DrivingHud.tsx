@@ -1,3 +1,4 @@
+import { worldState } from "../game/openworld/data";
 import { useEffect, useState } from "react";
 import { vehiclePose, recovery } from "../game/vehicle/state";
 import { renderStats } from "../game/art/renderStats";
@@ -106,6 +107,9 @@ export function DrivingHud() {
       </div>
       {debug && (
         <output className="driving-debug">
+          SECTORS {worldState.active} · LOAD {worldState.pending} · FALLBACK{" "}
+          {worldState.failed}
+          <br />
           DRAW {renderStats.draws} · TRI{" "}
           {Math.round(renderStats.triangles / 1000)}k · RES{" "}
           {Math.round(renderStats.scale * 100)}%<br /> GEO{" "}

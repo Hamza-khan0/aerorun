@@ -11,7 +11,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "typecheck": "tsc -b",
-    "test": "node --test arcade.test.mjs flight.test.mjs art.test.mjs",
+    "test": "node --test arcade.test.mjs flight.test.mjs art.test.mjs world.test.mjs",
     "assets:build": "node scripts/build-vehicles.mjs"
   },
   "dependencies": {

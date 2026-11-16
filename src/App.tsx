@@ -1,3 +1,4 @@
+import { WorldHud } from "./ui/WorldHud";
 import {
   Component,
   useCallback,
@@ -205,6 +206,7 @@ export default function App() {
       {status === "playing" && (
         <>
           <DrivingHud />
+          <WorldHud />
           <div className="session">
             <i />
             FREE DRIVE<small>SUNSKIP VALLEY</small>

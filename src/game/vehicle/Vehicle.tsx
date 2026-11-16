@@ -9,6 +9,7 @@ import {
 } from "@react-three/rapier";
 
 import { Quaternion, Vector3 } from "three";
+import { WORLD } from "../openworld/data";
 import { controls } from "../input/controls";
 import { vehiclePose, recovery } from "./state";
 import { vehicleTuning as t, wheelMounts } from "./tuning";
@@ -111,11 +112,9 @@ export function Vehicle({ active }: { active: boolean }) {
     if (
       recovery.consume() ||
       pos.y < -8 ||
-      Math.abs(pos.x) >
-        (p.flightPhase === "driving" ? 98 : flightTuning.recoveryBoundary) ||
-      Math.abs(pos.z) >
-        (p.flightPhase === "driving" ? 98 : flightTuning.recoveryBoundary) ||
-      pos.y > 90 ||
+      Math.abs(pos.x) > WORLD.recovery ||
+      Math.abs(pos.z) > WORLD.recovery ||
+      pos.y > WORLD.ceiling + 60 ||
       !Number.isFinite(pos.x) ||
       !Number.isFinite(pos.z) ||
       !Number.isFinite(pos.y)

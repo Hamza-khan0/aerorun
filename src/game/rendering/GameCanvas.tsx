@@ -5,6 +5,7 @@ import { ChaseCamera } from "../camera/ChaseCamera";
 import { Vehicle } from "../vehicle/Vehicle";
 import { AerialWorld } from "../flight/AerialWorld";
 import { DrivingEffects } from "./DrivingEffects";
+import { OpenWorld } from "../openworld/OpenWorld";
 import { TestWorld } from "../world/TestWorld";
 import { physicsConfig, qualityPresets, type Quality } from "../config";
 import { VisualQualityContext } from "../art/qualityContext";
@@ -120,7 +121,7 @@ export function GameCanvas({
       <Canvas
         shadows={preset.shadows && scale > 0.75}
         dpr={[0.65, preset.dpr * scale]}
-        camera={{ position: [12, 9, 19], fov: 55, near: 0.1, far: 300 }}
+        camera={{ position: [12, 9, 19], fov: 55, near: 0.1, far: 1800 }}
         gl={{
           antialias: false,
           powerPreference: "high-performance",
@@ -138,7 +139,7 @@ export function GameCanvas({
         }
       >
         <color attach="background" args={[art.sky]} />
-        <fog attach="fog" args={[art.haze, 75, preset.view]} />
+        <fog attach="fog" args={[art.haze, 140, preset.view * 3]} />
         <hemisphereLight args={["#d3effa", "#6fa88c", 1.3]} />
         <ambientLight intensity={0.25} />
         <directionalLight
@@ -162,6 +163,7 @@ export function GameCanvas({
             paused={!active}
             interpolate
           >
+            <OpenWorld />
             <TestWorld />
             <AerialWorld />
             <DrivingEffects />
