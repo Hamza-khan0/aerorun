@@ -12,8 +12,17 @@ try {
     viewport: { width: 640, height: 360 },
   });
   const p = await context.newPage();
-  const errors = [];
+  const errors = [],
+    downloads = [];
   p.on("pageerror", (e) => errors.push(e.message));
+  p.on("response", (r) => {
+    if (r.url().includes("/vision/"))
+      downloads.push({ url: r.url(), status: r.status() });
+  });
+  p.on("requestfailed", (r) => {
+    if (r.url().includes("/vision/"))
+      console.log("vision request failed", r.url(), r.failure());
+  });
   await p.goto(process.env.BASE_URL || "http://localhost:5218");
   await p.getByRole("button", { name: "CAMERA CONTROLS", exact: true }).click();
   if (process.env.VISION_MODE === "pose")
@@ -22,17 +31,30 @@ try {
   await p
     .getByRole("button", { name: "CALIBRATE NEUTRAL", exact: true })
     .waitFor({ state: "visible" });
-  await p.waitForTimeout(15000);
-  console.log(await p.getByLabel("Camera Controls setup").innerText());
   await p.waitForFunction(
-    () =>
-      !document.querySelector("button:disabled") ||
-      [...document.querySelectorAll("button")].some(
+    () => {
+      const ready = [...document.querySelectorAll("button")].some(
         (b) => b.textContent === "CALIBRATE NEUTRAL" && !b.disabled,
-      ),
+      );
+      const status =
+        document.querySelector(".camera-controls strong")?.textContent || "";
+      return ready || /failed|unavailable|timed out|Error/i.test(status);
+    },
     null,
-    { timeout: 30000 },
+    { timeout: 60000 },
   );
+  console.log(
+    "vision startup",
+    await p.locator(".camera-controls strong").innerText(),
+    downloads,
+  );
+  assert(
+    await p
+      .getByRole("button", { name: "CALIBRATE NEUTRAL", exact: true })
+      .isEnabled(),
+  );
+  const model = process.env.VISION_MODE === "pose" ? "pose.task" : "hand.task";
+  assert(downloads.some((d) => d.url.endsWith(model) && d.status === 200));
   await p.waitForFunction(
     () =>
       /inference [1-9][0-9]* ms/.test(

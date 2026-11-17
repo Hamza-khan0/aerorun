@@ -31,12 +31,20 @@ try {
     .waitFor();
   await page.getByRole("button", { name: "PLAY NOW" }).click();
   await page.getByRole("button", { name: "SETTINGS" }).click();
+  await page.getByLabel("Adaptive graphics").uncheck();
+  await Promise.all([
+    page.waitForResponse(
+      (r) => r.url().includes("kestrel-detail") && r.status() === 200,
+    ),
+    page.getByLabel("Graphics quality").selectOption("high"),
+  ]);
   await Promise.all([
     page.waitForResponse(
       (r) => r.url().includes("kestrel-hero") && r.status() === 200,
     ),
     page.getByLabel("Graphics quality").selectOption("medium"),
   ]);
+  await page.getByLabel("Adaptive graphics").check();
   await page.getByLabel("Vehicle paint").selectOption("lagoon");
   await page.getByRole("button", { name: "DONE" }).click();
   await page.getByRole("button", { name: "RESUME SESSION" }).click();
@@ -106,6 +114,11 @@ try {
   assert(
     assets.some(
       (asset) => asset.url.includes("kestrel-mid") && asset.status === 200,
+    ),
+  );
+  assert(
+    assets.some(
+      (asset) => asset.url.includes("kestrel-detail") && asset.status === 200,
     ),
   );
   assert(
