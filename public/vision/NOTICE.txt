@@ -1,0 +1,8 @@
+MediaPipe Tasks Vision 1.2.3
+Upstream: https://github.com/google-ai-edge/mediapipe
+Package: https://www.npmjs.com/package/@mediapipe/tasks-vision
+Runtime files copied unchanged from the installed package's wasm directory.
+Model sources:
+https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task
+https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task
+See upstream model documentation and licenses. No camera video is uploaded by this application.

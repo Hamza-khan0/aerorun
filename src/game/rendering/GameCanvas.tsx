@@ -1,3 +1,6 @@
+import { DistantRange } from "../art/DistantRange";
+import { SurfaceLibrary } from "../art/SurfaceLibrary";
+import { LandscapeLighting } from "../art/LandscapeLighting";
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { Physics } from "@react-three/rapier";
@@ -118,69 +121,58 @@ export function GameCanvas({
   );
   return (
     <VisualQualityContext.Provider value={visual}>
-      <Canvas
-        shadows={preset.shadows && scale > 0.75}
-        dpr={[0.65, preset.dpr * scale]}
-        camera={{ position: [12, 9, 19], fov: 55, near: 0.1, far: 1800 }}
-        gl={{
-          antialias: false,
-          powerPreference: "high-performance",
-          toneMappingExposure: 0.95,
-        }}
-        onCreated={({ gl }) =>
-          gl.domElement.addEventListener("webglcontextlost", onError, {
-            once: true,
-          })
-        }
-        fallback={
-          <div className="panel">
-            WebGL is unavailable. Try a supported browser.
-          </div>
-        }
-      >
-        <color attach="background" args={[art.sky]} />
-        <fog attach="fog" args={[art.haze, 140, preset.view * 3]} />
-        <hemisphereLight args={["#d3effa", "#6fa88c", 1.3]} />
-        <ambientLight intensity={0.25} />
-        <directionalLight
-          color="#fff0ce"
-          position={[-30, 45, 20]}
-          intensity={2}
-          castShadow={preset.shadows && scale > 0.75}
-          shadow-mapSize={[preset.shadowSize, preset.shadowSize]}
-          shadow-camera-left={-22}
-          shadow-camera-right={22}
-          shadow-camera-top={22}
-          shadow-camera-bottom={-22}
-          shadow-bias={-0.001}
-          shadow-normalBias={0.04}
-        />
-        <DaySky />
-        <Suspense fallback={null}>
-          <Physics
-            gravity={physicsConfig.gravity}
-            timeStep={physicsConfig.step}
-            paused={!active}
-            interpolate
-          >
-            <OpenWorld />
-            <TestWorld />
-            <AerialWorld />
-            <DrivingEffects />
-            <VehicleShadow />
-            <ChaseCamera />
-            <Vehicle active={active} />
-            <Ready onReady={onReady} />
-          </Physics>
-        </Suspense>
-        <Monitor
-          onMetrics={onMetrics}
-          onScale={setScale}
-          enabled={preferences.adaptive}
-          active={active}
-          scale={scale}
-        />
-      </Canvas>
+      <SurfaceLibrary>
+        <Canvas
+          shadows={preset.shadows && scale > 0.75}
+          dpr={[0.65, preset.dpr * scale]}
+          camera={{ position: [12, 9, 19], fov: 55, near: 0.1, far: 1800 }}
+          gl={{
+            antialias: false,
+            powerPreference: "high-performance",
+            toneMappingExposure: 1.05,
+          }}
+          onCreated={({ gl }) =>
+            gl.domElement.addEventListener("webglcontextlost", onError, {
+              once: true,
+            })
+          }
+          fallback={
+            <div className="panel">
+              WebGL is unavailable. Try a supported browser.
+            </div>
+          }
+        >
+          <color attach="background" args={[art.sky]} />
+          <fog attach="fog" args={[art.haze, 140, preset.view * 3]} />
+          <LandscapeLighting />
+          <DaySky />
+          <DistantRange />
+          <Suspense fallback={null}>
+            <Physics
+              gravity={physicsConfig.gravity}
+              timeStep={physicsConfig.step}
+              paused={!active}
+              interpolate
+            >
+              <OpenWorld />
+              <TestWorld />
+              <AerialWorld />
+              <DrivingEffects />
+              <VehicleShadow />
+              <ChaseCamera />
+              <Vehicle active={active} />
+              <Ready onReady={onReady} />
+            </Physics>
+          </Suspense>
+          <Monitor
+            onMetrics={onMetrics}
+            onScale={setScale}
+            enabled={preferences.adaptive}
+            active={active}
+            scale={scale}
+          />
+        </Canvas>
+      </SurfaceLibrary>
     </VisualQualityContext.Provider>
   );
 }

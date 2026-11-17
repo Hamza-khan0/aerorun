@@ -1,9 +1,11 @@
+import { useSurfaces } from "./SurfaceLibrary";
 import { useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import { Mesh, MeshBasicMaterial } from "three";
 import { vehiclePose as p } from "../vehicle/state";
 /** Geometry-only contact approximation: no render target or dynamic light on Low. */
 export function VehicleShadow() {
+  const maps = useSurfaces();
   const ref = useRef<Mesh>(null);
   useFrame(() => {
     if (!ref.current) return;
@@ -18,13 +20,14 @@ export function VehicleShadow() {
     );
     ref.current.visible = altitude < 25;
     (ref.current.material as MeshBasicMaterial).opacity =
-      0.22 * Math.max(0, 1 - altitude / 25);
+      0.8 * Math.max(0, 1 - altitude / 25);
   });
   return (
     <mesh ref={ref} renderOrder={1}>
-      <circleGeometry args={[1, 20]} />
+      <planeGeometry args={[2.5, 2.5]} />
       <meshBasicMaterial
-        color="#244f52"
+        map={maps.contact}
+        color="white"
         transparent
         opacity={0.22}
         depthWrite={false}

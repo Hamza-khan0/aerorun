@@ -11,7 +11,7 @@ const barriers = Array.from({ length: trackSegments }, (_, i) =>
       z: (a.z + b.z) / 2,
       yaw: Math.atan2(b.x - a.x, b.z - a.z),
       length: Math.hypot(b.x - a.x, b.z - a.z) + 0.25,
-      color: i % 4 < 2 ? "#fff0be" : "#ef8d6b",
+      color: i % 4 < 2 ? "#cac8be" : "#7e817c",
     };
   }),
 )

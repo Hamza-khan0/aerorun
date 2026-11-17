@@ -5,8 +5,11 @@ try {
   const page = await browser.newPage({ viewport: { width: 844, height: 390 } }),
     errors = [],
     assets = [],
-    sectors = [];
+    sectors = [],
+    surfaces = [];
   page.on("response", (response) => {
+    if (response.url().includes(".webp"))
+      surfaces.push({ url: response.url(), status: response.status() });
     if (/\/assets\/.*\.json(?:\?|$)/.test(response.url()))
       sectors.push({
         url: response.url(),
@@ -91,6 +94,10 @@ try {
   await page.screenshot({ path: "test-results/production-phase5-landed.png" });
   assert.deepEqual(errors, []);
   assert(
+    surfaces.length === 4 && surfaces.every((s) => s.status === 200),
+    "local photographic materials load",
+  );
+  assert(
     sectors.length > 0 &&
       sectors.every((s) => s.status === 200 && s.cache?.includes("immutable")),
   );
@@ -121,6 +128,7 @@ try {
       errors,
       assets,
       sectorDownloads: sectors.length,
+      materialDownloads: surfaces.length,
     }),
   );
 } finally {

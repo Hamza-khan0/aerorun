@@ -1,3 +1,11 @@
+import { DetailedTerrain } from "../art/DetailedTerrain";
+import { GroundContacts } from "../art/GroundContacts";
+import { useSurfaces } from "../art/SurfaceLibrary";
+import {
+  pineGeometry,
+  buildingGeometry,
+  rockGeometry,
+} from "../art/naturalGeometry";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useFrame } from "@react-three/fiber";
 import {
@@ -8,8 +16,6 @@ import {
 import {
   BufferGeometry,
   Float32BufferAttribute,
-  BoxGeometry,
-  ConeGeometry,
   InstancedMesh,
   Object3D,
   Color,
@@ -47,7 +53,16 @@ function terrainGeometry() {
       const x = -800 + (i * 1600) / n,
         z = -800 + (j * 1600) / n;
       v.push(x, heightAt(x, z), z);
-      const color = new Color(regionAt(x, z).color);
+      const color = new Color("#777e57");
+      const slope =
+        Math.hypot(
+          heightAt(x + 4, z) - heightAt(x - 4, z),
+          heightAt(x, z + 4) - heightAt(x, z - 4),
+        ) / 8;
+      color.lerp(
+        new Color("#948d7d"),
+        Math.min(1, slope * 2.5 + heightAt(x, z) / 160),
+      );
       color.multiplyScalar(0.92 + 0.08 * Math.sin(x / 40) * Math.cos(z / 45));
       colors.push(color.r, color.g, color.b);
     }
@@ -58,6 +73,13 @@ function terrainGeometry() {
     }
   g.setAttribute("position", new Float32BufferAttribute(v, 3));
   g.setAttribute("color", new Float32BufferAttribute(colors, 3));
+  g.setAttribute(
+    "uv",
+    new Float32BufferAttribute(
+      v.flatMap((_, i) => (i % 3 === 0 ? [v[i] / 18, v[i + 2] / 18] : [])),
+      2,
+    ),
+  );
   g.setIndex(indices);
   g.computeVertexNormals();
   return g;
@@ -125,6 +147,13 @@ function roadGeometry(marking = false) {
   }
   const g = new BufferGeometry();
   g.setAttribute("position", new Float32BufferAttribute(v, 3));
+  g.setAttribute(
+    "uv",
+    new Float32BufferAttribute(
+      v.flatMap((_, i) => (i % 3 === 0 ? [v[i] / 6, v[i + 2] / 6] : [])),
+      2,
+    ),
+  );
   g.setIndex(idx);
   g.computeVertexNormals();
   return g;
@@ -138,6 +167,7 @@ function Batch({
   kind: Prop["kind"];
   geometry: BufferGeometry;
 }) {
+  const maps = useSurfaces();
   const items = useMemo(
     () => props.filter((p) => p.kind === kind),
     [props, kind],
@@ -155,7 +185,12 @@ function Batch({
       );
       o.updateMatrix();
       ref.current!.setMatrixAt(i, o.matrix);
-      ref.current!.setColorAt(i, new Color(p.color));
+      ref.current!.setColorAt(
+        i,
+        new Color(
+          kind === "tree" ? "#c4cdb7" : kind === "rock" ? "#9a9385" : p.color,
+        ).lerp(new Color("#9b9c94"), kind === "building" ? 0.75 : 0),
+      );
     });
     ref.current.instanceMatrix.needsUpdate = true;
     if (ref.current.instanceColor) ref.current.instanceColor.needsUpdate = true;
@@ -171,11 +206,25 @@ function Batch({
   }, []);
   return (
     <instancedMesh
+      castShadow
+      receiveShadow
       dispose={null}
       ref={ref}
       args={[geometry, undefined, items.length]}
     >
-      <meshStandardMaterial roughness={1} />
+      <meshStandardMaterial
+        map={
+          kind === "building"
+            ? maps.facade
+            : kind === "rock"
+              ? maps.stone
+              : maps.foliage
+        }
+        alphaTest={kind === "tree" ? 0.35 : 0}
+        side={kind === "tree" ? 2 : 0}
+        vertexColors={kind === "tree"}
+        roughness={kind === "building" ? 0.65 : 1}
+      />
     </instancedMesh>
   );
 }
@@ -184,16 +233,19 @@ function Sector({
   box,
   cone,
   physics,
+  rock,
 }: {
   props: Prop[];
   box: BufferGeometry;
   cone: BufferGeometry;
   physics: boolean;
+  rock: BufferGeometry;
 }) {
   return (
     <group>
+      <GroundContacts items={props} />
       <Batch props={props} kind="building" geometry={box} />
-      <Batch props={props} kind="rock" geometry={box} />
+      <Batch props={props} kind="rock" geometry={rock} />
       <Batch props={props} kind="tree" geometry={cone} />
       {physics && (
         <RigidBody type="fixed" colliders={false}>
@@ -329,6 +381,7 @@ function Features() {
   );
 }
 export function OpenWorld() {
+  const maps = useSurfaces();
   const { quality } = useVisualQuality(),
     [loaded, setLoaded] = useState<Record<string, Prop[]>>({}),
     [near, setNear] = useState<string[]>([]),
@@ -339,18 +392,20 @@ export function OpenWorld() {
   const terrain = useMemo(() => terrainGeometry(), []),
     road = useMemo(() => roadGeometry(), []),
     markings = useMemo(() => roadGeometry(true), []),
-    box = useMemo(() => new BoxGeometry(1, 1, 1), []),
-    cone = useMemo(() => new ConeGeometry(0.5, 1, 6), []);
+    box = useMemo(() => buildingGeometry(), []),
+    rock = useMemo(() => rockGeometry(), []),
+    cone = useMemo(() => pineGeometry(), []);
   useEffect(
     () => () => {
       terrain.dispose();
       road.dispose();
       markings.dispose();
       box.dispose();
+      rock.dispose();
       cone.dispose();
       requests.current.forEach((c) => c.abort());
     },
-    [terrain, road, markings, box, cone],
+    [terrain, road, markings, box, cone, rock],
   );
   useFrame((_, dt) => {
     timer.current += dt;
@@ -471,9 +526,7 @@ export function OpenWorld() {
             terrain.index!.array as Uint32Array,
           ]}
         />
-        <mesh geometry={terrain} receiveShadow>
-          <meshStandardMaterial vertexColors />
-        </mesh>
+        <DetailedTerrain fallback={terrain} />
       </RigidBody>
       <RigidBody type="fixed" colliders={false}>
         <TrimeshCollider
@@ -482,8 +535,8 @@ export function OpenWorld() {
             road.index!.array as Uint32Array,
           ]}
         />
-        <mesh geometry={road}>
-          <meshStandardMaterial color="#344f68" side={2} />
+        <mesh geometry={road} receiveShadow>
+          <meshStandardMaterial map={maps.asphalt} side={2} roughness={0.92} />
         </mesh>
       </RigidBody>
       {Object.entries(loaded).map(([id, props]) => (
@@ -492,6 +545,7 @@ export function OpenWorld() {
           props={props}
           box={box}
           cone={cone}
+          rock={rock}
           physics={near.includes(id)}
         />
       ))}

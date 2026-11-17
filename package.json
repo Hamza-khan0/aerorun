@@ -11,10 +11,11 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "typecheck": "tsc -b",
-    "test": "node --test arcade.test.mjs flight.test.mjs art.test.mjs world.test.mjs",
+    "test": "node --test arcade.test.mjs flight.test.mjs art.test.mjs world.test.mjs vision.test.mjs graphics.test.mjs",
     "assets:build": "node scripts/build-vehicles.mjs"
   },
   "dependencies": {
+    "@mediapipe/tasks-vision": "^1.2.3",
     "@react-three/drei": "^10.7.9",
     "@react-three/fiber": "^9.8.2",
     "@react-three/rapier": "^2.2.0",

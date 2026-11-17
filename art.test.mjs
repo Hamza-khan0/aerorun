@@ -7,6 +7,7 @@ import {
   observeQuality,
 } from "./src/game/art/adaptive.ts";
 const names = [
+  "kestrel-detail",
   "kestrel-hero",
   "kestrel-mid",
   "kestrel-far",
@@ -60,8 +61,8 @@ test("GLBs are self-contained and preserve animation bindings within measured bu
         ),
       0,
     );
-    assert(triangles <= 20000);
-    assert(file.length < 400000);
+    assert(triangles <= (name === "kestrel-detail" ? 50000 : 20000));
+    assert(file.length < (name === "kestrel-detail" ? 1100000 : 400000));
     report.push({
       name,
       bytes: file.length,

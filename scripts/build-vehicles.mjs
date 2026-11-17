@@ -35,7 +35,7 @@ function material(name, color, extra = {}) {
   m.name = name;
   return m;
 }
-function build(level = 0, concept = "kestrel") {
+function build(level = 0, concept = "kestrel", highDetail = false) {
   const root = new T.Group();
   root.name = concept;
   root.userData = {
@@ -88,7 +88,11 @@ function build(level = 0, concept = "kestrel") {
       parent,
       level === 2
         ? new T.BoxGeometry(...size)
-        : new RoundedBoxGeometry(...size, level === 0 ? 2 : 1, round),
+        : new RoundedBoxGeometry(
+            ...size,
+            highDetail ? 4 : level === 0 ? 2 : 1,
+            round,
+          ),
       mat,
       pos,
     );
@@ -104,15 +108,24 @@ function build(level = 0, concept = "kestrel") {
   const shell = new T.ExtrudeGeometry(profile, {
     depth: 0.36,
     bevelEnabled: level < 2,
-    bevelSegments: level === 0 ? 2 : 1,
+    bevelSegments: highDetail ? 4 : level === 0 ? 2 : 1,
     steps: 1,
     bevelSize: 0.055,
     bevelThickness: 0.055,
-    curveSegments: level === 0 ? 5 : 2,
+    curveSegments: highDetail ? 10 : level === 0 ? 5 : 2,
   });
   mesh(chassis, shell, m.paint, [0, -0.16, 0], [-Math.PI / 2, 0, 0]);
   box(chassis, [1.38, 0.14, 2.75], m.dark, [0, -0.25, 0.05], 0.05);
-  box(chassis, [1.32, 0.58, 1.45], m.glass, [0, 0.47, -0.05], 0.18);
+  const cabin = new T.BoxGeometry(1.32, 0.58, 1.65);
+  const cp = cabin.attributes.position;
+  for (let i = 0; i < cp.count; i++) {
+    if (cp.getY(i) > 0) {
+      cp.setX(i, cp.getX(i) * 0.88);
+      cp.setZ(i, cp.getZ(i) * 0.62 + 0.08);
+    }
+  }
+  cabin.computeVertexNormals();
+  mesh(chassis, cabin, m.glass, [0, 0.47, -0.05]);
   box(chassis, [1.36, 0.1, 1.03], m.paint, [0, 0.77, 0.08], 0.08);
   box(chassis, [0.25, 0.025, 1.05], m.accent, [0, 0.83, 0.07], 0.01);
   for (const x of [-0.21, 0.21])
@@ -159,7 +172,7 @@ function build(level = 0, concept = "kestrel") {
       mounts[i],
     );
     const spin = group("Spin_" + ["FL", "FR", "RL", "RR"][i], wheel);
-    const segments = level === 0 ? 16 : level === 1 ? 10 : 8;
+    const segments = highDetail ? 32 : level === 0 ? 16 : level === 1 ? 14 : 8;
     const tire = new T.LatheGeometry(
       [
         new T.Vector2(0.22, -0.14),
@@ -280,13 +293,14 @@ function build(level = 0, concept = "kestrel") {
 }
 const manifest = [];
 for (const [name, level, concept] of [
+  ["kestrel-detail", 0, "kestrel"],
   ["kestrel-hero", 0, "kestrel"],
   ["kestrel-mid", 1, "kestrel"],
   ["kestrel-far", 2, "kestrel"],
   ["nomad-concept", 1, "nomad"],
   ["vector-concept", 1, "vector"],
 ]) {
-  const root = build(level, concept);
+  const root = build(level, concept, name === "kestrel-detail");
   root.updateMatrixWorld(true);
   const animations = [
     new T.AnimationClip(

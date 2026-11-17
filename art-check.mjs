@@ -51,7 +51,7 @@ try {
     await page.getByLabel("Graphics quality").selectOption(quality);
     await page.getByRole("button", { name: "DONE" }).click();
     await page.getByRole("button", { name: "RESUME SESSION" }).click();
-    await until((s) => s.lod === (quality === "low" ? "mid" : "hero"));
+    await until((s) => s.lod === (quality === "low" ? "mid" : "detail"));
   }
   const high = await read();
   assert(high.draws < 300 && high.geometries < 200 && high.textures < 16);

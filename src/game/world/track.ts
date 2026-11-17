@@ -50,6 +50,15 @@ export function makeRoad(width = trackWidth, height = 0.025) {
   }
   const g = new BufferGeometry();
   g.setAttribute("position", new Float32BufferAttribute(vertices, 3));
+  g.setAttribute(
+    "uv",
+    new Float32BufferAttribute(
+      vertices.flatMap((_, i) =>
+        i % 3 === 0 ? [vertices[i] / 6, vertices[i + 2] / 6] : [],
+      ),
+      2,
+    ),
+  );
   g.setIndex(indices);
   g.computeVertexNormals();
   return g;

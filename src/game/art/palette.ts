@@ -1,23 +1,23 @@
 export const art = {
-  paint: "#ff704f",
-  cream: "#fff0be",
-  glass: "#173f59",
-  road: "#344f68",
-  grass: "#83c9a0",
-  leaf: "#419a80",
-  leafLight: "#a3d39b",
-  rock: "#e5b78e",
-  rockShade: "#cc8d79",
-  sky: "#8ed4ed",
-  haze: "#c9e6d9",
+  paint: "#b64431",
+  cream: "#dcd9cb",
+  glass: "#17222a",
+  road: "#424646",
+  grass: "#82846a",
+  leaf: "#354c36",
+  leafLight: "#7c8865",
+  rock: "#a49b88",
+  rockShade: "#7b766b",
+  sky: "#7fa2b8",
+  haze: "#c3c9c6",
   boost: "#62e6ef",
   checkpoint: "#ffd36a",
-  navy: "#173f59",
+  navy: "#17222a",
 };
 export const paintStyles = {
-  coral: { body: "#ff704f", accent: "#fff0be", label: "Sunset Coral" },
-  lagoon: { body: "#249daa", accent: "#ffe4a8", label: "Lagoon Blue" },
-  volt: { body: "#bfd951", accent: "#eff6d4", label: "Citrus Volt" },
+  coral: { body: "#b64431", accent: "#dcd9cb", label: "Sunset Coral" },
+  lagoon: { body: "#2c5660", accent: "#ced0c9", label: "Lagoon Blue" },
+  volt: { body: "#788249", accent: "#cbd0c5", label: "Citrus Volt" },
 };
 export const vehicleConcepts = [
   {

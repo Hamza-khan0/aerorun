@@ -1,36 +1,43 @@
 [
   {
+    "file": "kestrel-detail.glb",
+    "bytes": 942088,
+    "triangles": 47942,
+    "draws": 37,
+    "role": "runtime LOD"
+  },
+  {
     "file": "kestrel-hero.glb",
-    "bytes": 338944,
-    "triangles": 15838,
+    "bytes": 334192,
+    "triangles": 15550,
     "draws": 37,
     "role": "runtime LOD"
   },
   {
     "file": "kestrel-mid.glb",
-    "bytes": 159364,
-    "triangles": 6290,
+    "bytes": 163276,
+    "triangles": 6418,
     "draws": 37,
     "role": "runtime LOD"
   },
   {
     "file": "kestrel-far.glb",
-    "bytes": 59308,
+    "bytes": 59364,
     "triangles": 1034,
     "draws": 28,
     "role": "runtime LOD"
   },
   {
     "file": "nomad-concept.glb",
-    "bytes": 170544,
-    "triangles": 6398,
+    "bytes": 174456,
+    "triangles": 6526,
     "draws": 38,
     "role": "future concept"
   },
   {
     "file": "vector-concept.glb",
-    "bytes": 159400,
-    "triangles": 6290,
+    "bytes": 163312,
+    "triangles": 6418,
     "draws": 37,
     "role": "future concept"
   }

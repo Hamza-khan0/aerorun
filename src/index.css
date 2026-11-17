@@ -1346,3 +1346,51 @@ footer small {
     width: 85vw;
   }
 }
+.camera-controls {
+  position: absolute;
+  right: 38px;
+  bottom: 18px;
+  z-index: 30;
+}
+.camera-controls > button {
+  font-size: 9px;
+  background: #173f59;
+  color: #fff0be;
+  padding: 8px;
+}
+.camera-controls section {
+  background: #173f59f5;
+  color: #fff0be;
+  padding: 16px;
+  max-width: 390px;
+  max-height: 70vh;
+  overflow: auto;
+  border-radius: 8px;
+}
+.camera-controls section p {
+  font-size: 11px;
+  line-height: 1.5;
+}
+.camera-controls section label {
+  display: block;
+  font-size: 12px;
+  margin: 8px 0;
+}
+.camera-controls section button {
+  padding: 8px;
+  margin: 3px;
+  font-size: 10px;
+}
+.camera-controls output {
+  font-size: 11px;
+}
+@media (max-width: 600px) {
+  .camera-controls {
+    right: 16px;
+    bottom: 18px;
+    top: auto;
+  }
+  .camera-controls section {
+    max-width: 85vw;
+  }
+}

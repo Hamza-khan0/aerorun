@@ -1,3 +1,5 @@
+import { vehicleDetail } from "./detailBudget";
+import detailUrl from "../../assets/vehicles/kestrel-detail.glb?url";
 import {
   Component,
   Suspense,
@@ -42,6 +44,36 @@ function AssetVehicle({ url }: { url: string }) {
         let mat = materials.get(source.name);
         if (!mat) {
           mat = source.clone();
+          if (source.name === "Paint") {
+            mat.metalness = 0.62;
+            mat.roughness = 0.27;
+            mat.envMapIntensity = 1.25;
+          }
+          if (source.name === "Glass") {
+            mat.color.set("#182b33");
+            mat.metalness = 0.8;
+            mat.roughness = 0.13;
+            mat.envMapIntensity = 1.5;
+          }
+          if (source.name === "Alloy") {
+            mat.metalness = 0.92;
+            mat.roughness = 0.23;
+          }
+          if (source.name === "Tire") {
+            mat.color.set("#16191b");
+            mat.metalness = 0;
+            mat.roughness = 0.98;
+          }
+          if (source.name === "Mechanism") {
+            mat.color.set("#343c41");
+            mat.metalness = 0.7;
+            mat.roughness = 0.48;
+          }
+          if (source.name === "Accent") {
+            mat.metalness = 0.45;
+            mat.roughness = 0.3;
+          }
+
           materials.set(source.name, mat);
         }
         o.material = mat;
@@ -82,7 +114,7 @@ function AssetVehicle({ url }: { url: string }) {
       materials.get("Accent")?.color.set(style.accent);
       materials
         .get("Alloy")
-        ?.color.set(settings.paint === "volt" ? "#eff6d4" : "#e8f2dd");
+        ?.color.set(settings.paint === "volt" ? "#848e85" : "#bcc2c6");
       color.current = settings.paint;
     }
     wheels.forEach((w, i) => {
@@ -108,7 +140,8 @@ function AssetVehicle({ url }: { url: string }) {
           ? "#ffb659"
           : "#31c9df",
       );
-      glow.emissiveIntensity = 0.4 + p.jetPower * 1.3 + p.boost * 1.8;
+      glow.color.set(p.jetPower > 0.1 ? "#75c6df" : "#26333a");
+      glow.emissiveIntensity = 0.03 + p.jetPower * 1.3 + p.boost * 1.8;
     }
     const paint = materials.get("Paint");
     if (paint) {
@@ -118,14 +151,28 @@ function AssetVehicle({ url }: { url: string }) {
     // Avoid independent animation mixers: physics deployment is the authoritative timeline.
     live.current.root.userData.vehicleArt ??= {
       model: "kestrel",
-      lod: url === farUrl ? "far" : url === midUrl ? "mid" : "hero",
+      lod:
+        url === farUrl
+          ? "far"
+          : url === midUrl
+            ? "mid"
+            : url === detailUrl
+              ? "detail"
+              : "hero",
       deployment: 0,
       paint: settings.paint,
       time: 0,
     };
     Object.assign(live.current.root.userData.vehicleArt, {
       model: "kestrel",
-      lod: url === farUrl ? "far" : url === midUrl ? "mid" : "hero",
+      lod:
+        url === farUrl
+          ? "far"
+          : url === midUrl
+            ? "mid"
+            : url === detailUrl
+              ? "detail"
+              : "hero",
       deployment: deploy,
       paint: settings.paint,
       time: clock.elapsedTime,
@@ -148,7 +195,7 @@ function VehicleFallback() {
   );
 }
 export function VehicleVisual() {
-  const { quality } = useVisualQuality();
+  const { quality, scale } = useVisualQuality();
   const [far, setFar] = useState(false);
   const timer = useRef(0);
   useFrame(({ camera }, delta) => {
@@ -163,7 +210,9 @@ export function VehicleVisual() {
     if (distance > 52 && !far) setFar(true);
     else if (distance < 44 && far) setFar(false);
   });
-  const url = far ? farUrl : quality === "low" ? midUrl : heroUrl;
+  const url = { far: farUrl, mid: midUrl, hero: heroUrl, detail: detailUrl }[
+    vehicleDetail(quality, scale, far)
+  ];
   return (
     <group>
       <VehicleAssetBoundary key={url} fallback={<VehicleFallback />}>

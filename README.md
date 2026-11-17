@@ -108,3 +108,11 @@ Run `npm run assets:build` to regenerate GLBs; `npm test` includes 15 simulation
 ## Phase 6 — Open-world foundation
 
 The map now spans 1.6 km with five regions, a connected highway/spoke network, city grid, mountain detour, bridge, tunnel and landing/discovery locations. MAP opens the navigation view; ground and air exploration gates have independent ordered progression. Sector JSON downloads stream predictively with cancellation, eviction and deterministic fallback. Essential terrain/road collision remains resident for safety. See [world blueprint](docs/world-blueprint.md) for content, ownership, boundaries and current profiling limits. Run `node scripts/build-world.mjs`, `node --test world.test.mjs` and `node world-check.mjs` (supports `DEV_URL`). Real Android performance and extended thermal/memory acceptance remain pending.
+
+## Camera controls (Phase 7)
+
+Open CAMERA CONTROLS, enable the camera and calibrate a neutral wheel pose on a stable phone stand. Choose two hands or body lean; one model runs at a time. Camera frames remain local. Touch remains available, and STOP CAMERA releases the stream immediately. See [camera setup, gestures and validation limits](docs/camera-controls.md). Real-player accuracy and 4 GB Android performance acceptance remain pending.
+
+## More realistic graphics
+
+Natural terrain and road textures, detailed fir silhouettes, windowed buildings, metallic paint/glass, sloped cabin, soft contact shadows, clouded sky and mountain ridges replace the earlier pastel treatment. All added scans are free CC0 assets, compressed and hosted locally; there are no paid dependencies. Low prioritizes mobile cost; Medium/High add mapped shadows. See [graphics budgets and asset licenses](docs/realistic-graphics.md). Sustained 30 FPS on 4 GB Android remains a physical-device acceptance target.

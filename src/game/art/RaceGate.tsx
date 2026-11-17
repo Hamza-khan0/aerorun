@@ -6,7 +6,7 @@ export function RaceGate() {
     for (let y = 0; y < 2; y++)
       for (let x = 0; x < 8; x++) {
         const cream = (x + y) % 2 === 0,
-          color = cream ? [255, 240, 190] : [30, 69, 87],
+          color = cream ? [218, 221, 216] : [30, 33, 34],
           i = (y * 8 + x) * 4;
         pixels.set([...color, 255], i);
       }
@@ -23,11 +23,11 @@ export function RaceGate() {
         <group key={x} position={[x, 0, 0]}>
           <mesh position={[0, 2.8, 0]}>
             <boxGeometry args={[0.4, 5.6, 0.5]} />
-            <meshStandardMaterial color="#ff704f" />
+            <meshStandardMaterial color="#626b6d" />
           </mesh>
           <mesh position={[0, 5.65, 0]}>
             <boxGeometry args={[0.75, 0.3, 0.8]} />
-            <meshStandardMaterial color="#fff0be" />
+            <meshStandardMaterial color="#b6b9b5" />
           </mesh>
         </group>
       ))}

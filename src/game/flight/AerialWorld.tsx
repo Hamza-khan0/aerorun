@@ -1,3 +1,4 @@
+import { useSurfaces } from "../art/SurfaceLibrary";
 import { useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import { RigidBody } from "@react-three/rapier";
@@ -27,6 +28,7 @@ function AerialRing({ index }: { index: number }) {
   );
 }
 export function AerialWorld() {
+  const maps = useSurfaces();
   return (
     <group>
       {aerialRings.map((_, i) => (
@@ -34,7 +36,7 @@ export function AerialWorld() {
       ))}
       <mesh position={[28, 0.06, 26]} rotation={[-Math.PI / 2, 0, 0]}>
         <circleGeometry args={[9, 32]} />
-        <meshStandardMaterial color="#badbb2" />
+        <meshStandardMaterial color="#727d71" />
       </mesh>
       <mesh position={[28, 0.08, 26]} rotation={[-Math.PI / 2, 0, 0]}>
         <ringGeometry args={[7, 7.4, 32]} />
@@ -56,7 +58,7 @@ export function AerialWorld() {
       >
         <mesh castShadow receiveShadow>
           <boxGeometry args={[8, 18, 8]} />
-          <meshStandardMaterial color="#e6ba90" />
+          <meshStandardMaterial map={maps.facade} color="#afaaa1" />
         </mesh>
       </RigidBody>
       <RigidBody
@@ -67,7 +69,7 @@ export function AerialWorld() {
       >
         <mesh castShadow receiveShadow>
           <boxGeometry args={[6, 14, 16]} />
-          <meshStandardMaterial color="#d2a28a" />
+          <meshStandardMaterial map={maps.facade} color="#b3b5af" />
         </mesh>
       </RigidBody>
       <RigidBody
@@ -78,7 +80,7 @@ export function AerialWorld() {
       >
         <mesh castShadow receiveShadow>
           <boxGeometry args={[14, 1, 10]} />
-          <meshStandardMaterial color="#587c93" />
+          <meshStandardMaterial color="#7e8584" />
         </mesh>
       </RigidBody>
       <RigidBody
@@ -89,7 +91,7 @@ export function AerialWorld() {
       >
         <mesh>
           <boxGeometry args={[1.2, 12, 2]} />
-          <meshStandardMaterial color="#587c93" />
+          <meshStandardMaterial color="#7e8584" />
         </mesh>
       </RigidBody>
       <RigidBody
@@ -100,7 +102,7 @@ export function AerialWorld() {
       >
         <mesh>
           <boxGeometry args={[1.2, 12, 2]} />
-          <meshStandardMaterial color="#587c93" />
+          <meshStandardMaterial color="#7e8584" />
         </mesh>
       </RigidBody>
     </group>

@@ -1,3 +1,5 @@
+import { useSurfaces } from "./SurfaceLibrary";
+import { pineGeometry, rockGeometry } from "./naturalGeometry";
 import { Suspense, useEffect, useMemo, useRef } from "react";
 import { useGLTF } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
@@ -37,6 +39,7 @@ function Batch({
   distanceMode?: "near" | "far";
 }) {
   const { quality } = useVisualQuality();
+  const maps = useSurfaces();
   const timer = useRef(1),
     live = useRef<InstancedMesh | null>(null),
     dummy = useRef(new Object3D()),
@@ -51,6 +54,13 @@ function Batch({
           })
         : new MeshStandardMaterial({
             color: "white",
+            map:
+              geometry.getAttribute("uv") &&
+              geometry.attributes.position.count === 18
+                ? maps.foliage
+                : null,
+            alphaTest: geometry.attributes.position.count === 18 ? 0.35 : 0,
+            side: geometry.attributes.position.count === 18 ? 2 : 0,
             roughness: 1,
             vertexColors: true,
           }),
@@ -67,7 +77,7 @@ function Batch({
     mesh.instanceMatrix.needsUpdate = true;
     mesh.computeBoundingSphere();
     return { mesh, material };
-  }, [geometry, items, unlit]);
+  }, [geometry, items, unlit, maps.foliage]);
   useEffect(
     () => () => {
       asset.mesh.dispose();
@@ -103,7 +113,15 @@ function Batch({
       d.rotation.set(0, item.r ?? 0, 0);
       d.updateMatrix();
       mesh.setMatrixAt(visible, d.matrix);
-      mesh.setColorAt(visible, tint.current.set(item.c));
+      mesh.setColorAt(
+        visible,
+        tint.current
+          .set(item.c)
+          .lerp(
+            new Color("#ffffff"),
+            geometry.getAttribute("color") ? 0.55 : 0,
+          ),
+      );
       visible++;
     }
     mesh.count = visible;
@@ -126,10 +144,16 @@ function SceneryAssets() {
     qualityPresets[quality].props * (scale < 0.8 ? 0.75 : 1),
   );
   const cube = (nodes.Cube as Mesh).geometry,
-    canopy = (nodes.Canopy as Mesh).geometry,
-    rock = (nodes.Rock as Mesh).geometry,
-    trunk = (nodes.Trunk as Mesh).geometry,
-    hill = (nodes.Hill as Mesh).geometry;
+    canopy = useMemo(() => pineGeometry(), []),
+    rock = useMemo(() => rockGeometry(), []),
+    trunk = (nodes.Trunk as Mesh).geometry;
+  useEffect(
+    () => () => {
+      canopy.dispose();
+      rock.dispose();
+    },
+    [canopy, rock],
+  );
   const data = useMemo(() => {
     const trees: Item[] = [],
       crowns: Item[] = [],
@@ -152,27 +176,27 @@ function SceneryAssets() {
       });
       crowns.push({
         p: [x, h, z],
-        s: [1.6, h * 0.55, 1.5],
-        c: i % 3 ? "#4a9e82" : "#81bc8c",
+        s: [4.5, h * 2, 4.5],
+        c: i % 3 ? "#637559" : "#8c9470",
         r: i * 0.6,
       });
       crowns.push({
         p: [x + 0.9, h * 0.85, z + 0.4],
-        s: [1.1, h * 0.4, 1.2],
-        c: "#a0cd92",
+        s: [3.5, h * 1.6, 3.5],
+        c: "#7a8666",
         r: i * 0.4,
       });
       if (i % 2 === 0) {
         rocks.push({
           p: [x + 3, 0.45, z + 3],
           s: [1.3, 0.8, 0.9],
-          c: i % 4 ? "#e6bc91" : "#d5a98e",
+          c: i % 4 ? "#a09b8a" : "#aaa48e",
           r: i,
         });
         bushes.push({
           p: [x - 2, 0.5, z + 2],
           s: [1.3, 0.8, 1.2],
-          c: "#78b58c",
+          c: "#747f57",
         });
       }
     }
@@ -182,8 +206,8 @@ function SceneryAssets() {
       trees.push({ p: [x, 1.1, z], s: [0.22, 2.2, 0.22], c: "#8a8064" });
       crowns.push({
         p: [x, 3.1, z],
-        s: [1.6, 2.1, 1.5],
-        c: i % 2 ? "#72b896" : "#559e84",
+        s: [5, 6, 5],
+        c: i % 2 ? "#6d785c" : "#67795e",
       });
     }
     for (let i = 0; i < 12; i++) {
@@ -249,18 +273,16 @@ function SceneryAssets() {
       <Batch
         geometry={canopy}
         items={data.crowns}
+        distanceMode="near"
         shadow={quality === "high"}
       />
-      <Batch geometry={rock} distanceMode="far" items={data.crowns} />
+      <Batch geometry={canopy} distanceMode="far" items={data.crowns} />
       <Batch geometry={rock} items={data.rocks} />
       <Batch geometry={canopy} items={data.bushes} />
-      <Batch geometry={hill} items={data.hills} />
+
       <Batch geometry={cube} items={data.posts} />
       <Batch geometry={cube} items={data.boards} />
       <Batch geometry={cube} items={data.lights} />
-      <group ref={cloudRoot}>
-        <Batch geometry={hill} items={data.clouds} unlit />
-      </group>
     </group>
   );
 }

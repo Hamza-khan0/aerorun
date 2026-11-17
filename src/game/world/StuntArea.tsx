@@ -1,6 +1,12 @@
-import { useMemo } from "react";
+import { useSurfaces } from "../art/SurfaceLibrary";
+import { useMemo, useEffect } from "react";
 import { RigidBody } from "@react-three/rapier";
-import { BufferGeometry, Float32BufferAttribute } from "three";
+import {
+  BufferGeometry,
+  Float32BufferAttribute,
+  CircleGeometry,
+  PlaneGeometry,
+} from "three";
 function Ramp({
   x,
   z,
@@ -16,6 +22,7 @@ function Ramp({
   height: number;
   reverse?: boolean;
 }) {
+  const maps = useSurfaces();
   const geometry = useMemo(() => {
     const w = width / 2,
       l = length / 2,
@@ -62,6 +69,17 @@ function Ramp({
       indices.setX(i + 1, indices.getX(i + 2));
       indices.setX(i + 2, b);
     }
+    const p = g.attributes.position;
+    g.setAttribute(
+      "uv",
+      new Float32BufferAttribute(
+        Array.from({ length: p.count }, (_, i) => [
+          p.getX(i) / 6,
+          p.getZ(i) / 6,
+        ]).flat(),
+        2,
+      ),
+    );
     g.computeVertexNormals();
     return g;
   }, [width, length, height]);
@@ -73,21 +91,37 @@ function Ramp({
       rotation={[0, reverse ? Math.PI : 0, 0]}
     >
       <mesh geometry={geometry} receiveShadow>
-        <meshStandardMaterial color="#607f94" />
+        <meshStandardMaterial map={maps.asphalt} roughness={0.95} />
       </mesh>
     </RigidBody>
   );
 }
 export function StuntArea() {
+  const maps = useSurfaces();
+  const pads = useMemo(
+    () =>
+      [new CircleGeometry(17, 40), new PlaneGeometry(28, 16)].map((g, i) => {
+        const p = g.attributes.position;
+        for (let j = 0; j < p.count; j++)
+          g.attributes.uv.setXY(
+            j,
+            (p.getX(j) + (i ? 14 : 28)) / 6,
+            (12 - p.getY(j)) / 6,
+          );
+        return g;
+      }),
+    [],
+  );
+  useEffect(() => () => pads.forEach((g) => g.dispose()), [pads]);
   return (
     <group>
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[28, 0.03, 12]}>
-        <circleGeometry args={[17, 40]} />
-        <meshStandardMaterial color="#3d6474" />
+        <primitive attach="geometry" object={pads[0]} dispose={null} />
+        <meshStandardMaterial map={maps.asphalt} roughness={0.95} />
       </mesh>
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[14, 0.032, 12]}>
-        <planeGeometry args={[28, 16]} />
-        <meshStandardMaterial color="#3d6474" />
+        <primitive attach="geometry" object={pads[1]} dispose={null} />
+        <meshStandardMaterial map={maps.asphalt} roughness={0.95} />
       </mesh>
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[28, 0.04, 12]}>
         <ringGeometry args={[12.8, 13, 40]} />
@@ -98,7 +132,7 @@ export function StuntArea() {
       <RigidBody type="fixed" colliders="cuboid" position={[30, 1.9, -17]}>
         <mesh receiveShadow>
           <boxGeometry args={[10, 0.2, 12]} />
-          <meshStandardMaterial color="#607f94" />
+          <meshStandardMaterial map={maps.asphalt} roughness={0.95} />
         </mesh>
       </RigidBody>
       <Ramp x={30} z={-29} width={10} length={12} height={2} reverse />

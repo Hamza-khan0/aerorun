@@ -1,3 +1,4 @@
+import { CameraControls } from "./ui/CameraControls";
 import { WorldHud } from "./ui/WorldHud";
 import {
   Component,
@@ -187,7 +188,7 @@ export default function App() {
           </label>
           <p>
             Low is recommended for budget Android phones. Target: 30 FPS. Camera
-            controls arrive in a later phase.
+            controls are optional.
           </p>
           <button className="primary" onClick={() => setSettings(false)}>
             DONE ✓
@@ -203,6 +204,7 @@ export default function App() {
           </button>
         </section>
       )}
+      <CameraControls playing={status === "playing"} />
       {status === "playing" && (
         <>
           <DrivingHud />

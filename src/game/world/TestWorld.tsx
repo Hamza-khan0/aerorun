@@ -1,3 +1,4 @@
+import { useSurfaces } from "../art/SurfaceLibrary";
 import { useMemo, useEffect } from "react";
 import { RigidBody } from "@react-three/rapier";
 import { makeRoad } from "./track";
@@ -7,6 +8,7 @@ import { SunskipScenery } from "../art/SunskipScenery";
 import { RaceGate } from "../art/RaceGate";
 import { TrackMarkings } from "./TrackMarkings";
 export function TestWorld() {
+  const maps = useSurfaces();
   const road = useMemo(() => makeRoad(), []);
   const shoulder = useMemo(() => makeRoad(14, 0.012), []);
   useEffect(
@@ -19,10 +21,10 @@ export function TestWorld() {
   return (
     <group>
       <mesh geometry={road} receiveShadow>
-        <meshStandardMaterial color="#344f68" side={2} />
+        <meshStandardMaterial map={maps.asphalt} roughness={0.92} side={2} />
       </mesh>
       <mesh geometry={shoulder} receiveShadow>
-        <meshStandardMaterial color="#fff0be" side={2} />
+        <meshStandardMaterial color="#aaa99c" side={2} />
       </mesh>
       <TrackMarkings />
       <TrackBarriers />
