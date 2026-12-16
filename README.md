@@ -60,16 +60,16 @@ There are no AI agents and no server. Components communicate through two shared 
 - **`vehiclePose`** is a mutable telemetry object. Physics writes it; the camera, effects, audio, HUD, streaming and terrain read it.
 - **Workers** exchange messages with the main thread using `postMessage`, transferring image and geometry buffers instead of copying them.
 
-| Component | Job | Receives | Produces | Hands off to |
-| --- | --- | --- | --- | --- |
-| [`controls.ts`](src/game/input/controls.ts) | Merge input sources | Named digital and analogue sources | `ControlFrame` | Vehicle |
-| [`Vehicle.tsx`](src/game/vehicle/Vehicle.tsx) | Run each fixed step | `ControlFrame`, Rapier contacts | Forces, then `vehiclePose` | Rapier and all readers |
-| [`stateMachine.ts`](src/game/flight/stateMachine.ts) | Decide flight transitions | Height, speed, contacts, attitude | `FlightPhase`, wing deployment | [`forces.ts`](src/game/flight/forces.ts) |
-| [`CameraControls.tsx`](src/ui/CameraControls.tsx) | Own the webcam, worker and calibration | Video, landmarks | `vision` input source | `controls` |
-| [`vision.worker.ts`](src/game/vision/vision.worker.ts) | Detect landmarks off the main thread | `init`, `frame` | `ready`, `result`, `error` | `CameraControls` |
-| [`gestures.ts`](src/game/vision/gestures.ts) | Turn landmarks into steering and gestures | Landmarks, calibration | `Observation`, confirmed pulse | `CameraControls` |
-| [`OpenWorld.tsx`](src/game/openworld/OpenWorld.tsx) | Load and evict scenery | `vehiclePose`, sector JSON | Instanced props, nearby colliders | Scene and physics |
-| [`terrain.worker.ts`](src/game/art/terrain.worker.ts) | Subdivide nearby terrain | `{ level, x, z, key }` | Typed geometry buffers | [`DetailedTerrain.tsx`](src/game/art/DetailedTerrain.tsx) |
+| Component                                              | Job                                       | Receives                           | Produces                          | Hands off to                                              |
+| ------------------------------------------------------ | ----------------------------------------- | ---------------------------------- | --------------------------------- | --------------------------------------------------------- |
+| [`controls.ts`](src/game/input/controls.ts)            | Merge input sources                       | Named digital and analogue sources | `ControlFrame`                    | Vehicle                                                   |
+| [`Vehicle.tsx`](src/game/vehicle/Vehicle.tsx)          | Run each fixed step                       | `ControlFrame`, Rapier contacts    | Forces, then `vehiclePose`        | Rapier and all readers                                    |
+| [`stateMachine.ts`](src/game/flight/stateMachine.ts)   | Decide flight transitions                 | Height, speed, contacts, attitude  | `FlightPhase`, wing deployment    | [`forces.ts`](src/game/flight/forces.ts)                  |
+| [`CameraControls.tsx`](src/ui/CameraControls.tsx)      | Own the webcam, worker and calibration    | Video, landmarks                   | `vision` input source             | `controls`                                                |
+| [`vision.worker.ts`](src/game/vision/vision.worker.ts) | Detect landmarks off the main thread      | `init`, `frame`                    | `ready`, `result`, `error`        | `CameraControls`                                          |
+| [`gestures.ts`](src/game/vision/gestures.ts)           | Turn landmarks into steering and gestures | Landmarks, calibration             | `Observation`, confirmed pulse    | `CameraControls`                                          |
+| [`OpenWorld.tsx`](src/game/openworld/OpenWorld.tsx)    | Load and evict scenery                    | `vehiclePose`, sector JSON         | Instanced props, nearby colliders | Scene and physics                                         |
+| [`terrain.worker.ts`](src/game/art/terrain.worker.ts)  | Subdivide nearby terrain                  | `{ level, x, z, key }`             | Typed geometry buffers            | [`DetailedTerrain.tsx`](src/game/art/DetailedTerrain.tsx) |
 
 ### The fixed-step loop
 
@@ -109,27 +109,27 @@ sequenceDiagram
 
 ### Failure handling
 
-| Situation | Response |
-| --- | --- |
-| Hands or body not visible | Gesture actions are released and the brake is applied |
-| No vision result for over one second | A watchdog applies the brake |
-| Model not ready after 45 seconds | Camera stops; touch and keyboard remain available |
-| Window loses focus | Input clears, the game pauses and the camera stops |
-| Sector file fails or is invalid | The same sector is regenerated from its seed |
-| Terrain worker fails | The existing terrain mesh stays visible |
-| Vehicle leaves the valid world | It is reset to a safe spawn |
+| Situation                            | Response                                              |
+| ------------------------------------ | ----------------------------------------------------- |
+| Hands or body not visible            | Gesture actions are released and the brake is applied |
+| No vision result for over one second | A watchdog applies the brake                          |
+| Model not ready after 45 seconds     | Camera stops; touch and keyboard remain available     |
+| Window loses focus                   | Input clears, the game pauses and the camera stops    |
+| Sector file fails or is invalid      | The same sector is regenerated from its seed          |
+| Terrain worker fails                 | The existing terrain mesh stays visible               |
+| Vehicle leaves the valid world       | It is reset to a safe spawn                           |
 
 ## Tech stack
 
-| Layer | Technology | Use here |
-| --- | --- | --- |
-| Interface | React 19, TypeScript | Menus, HUD, settings and lifecycle |
-| Rendering | Three.js, React Three Fiber, Drei | Scene, instancing and model loading |
-| Physics | Rapier via `@react-three/rapier` | Vehicle controller, rays and collisions |
-| Vision | MediaPipe Tasks Vision | Hand and pose landmarks in a worker, on CPU |
-| Audio | Web Audio API | Procedural engine and effect sounds |
-| Build and hosting | Vite, Vercel | Static build and caching headers |
-| Quality | Node test runner, Playwright, Oxlint, Prettier, GitHub Actions | Tests, browser scripts and checks |
+| Layer             | Technology                                                     | Use here                                    |
+| ----------------- | -------------------------------------------------------------- | ------------------------------------------- |
+| Interface         | React 19, TypeScript                                           | Menus, HUD, settings and lifecycle          |
+| Rendering         | Three.js, React Three Fiber, Drei                              | Scene, instancing and model loading         |
+| Physics           | Rapier via `@react-three/rapier`                               | Vehicle controller, rays and collisions     |
+| Vision            | MediaPipe Tasks Vision                                         | Hand and pose landmarks in a worker, on CPU |
+| Audio             | Web Audio API                                                  | Procedural engine and effect sounds         |
+| Build and hosting | Vite, Vercel                                                   | Static build and caching headers            |
+| Quality           | Node test runner, Playwright, Oxlint, Prettier, GitHub Actions | Tests, browser scripts and checks           |
 
 ## Engineering decisions worth noting
 
@@ -174,31 +174,31 @@ npm run dev
 
 Open http://localhost:5173.
 
-| Command | Purpose |
-| --- | --- |
-| `npm run build` | Type-check and build to `dist/` |
-| `npm run preview` | Serve the production build locally |
-| `npm run lint` / `npm run format:check` | Static checks |
-| `npm run assets:build` | Regenerate vehicle and prop models |
-| `node scripts/build-world.mjs` | Regenerate sector JSON |
+| Command                                 | Purpose                            |
+| --------------------------------------- | ---------------------------------- |
+| `npm run build`                         | Type-check and build to `dist/`    |
+| `npm run preview`                       | Serve the production build locally |
+| `npm run lint` / `npm run format:check` | Static checks                      |
+| `npm run assets:build`                  | Regenerate vehicle and prop models |
+| `node scripts/build-world.mjs`          | Regenerate sector JSON             |
 
 To try it on a phone, run `npm run dev -- --host 0.0.0.0` and open the printed LAN address. Browsers block camera access on plain-HTTP LAN addresses, so use an HTTPS deployment to test gestures.
 
 ## Controls
 
-| Action | Keyboard | Touch | Two-hand camera mode |
-| --- | --- | --- | --- |
-| Accelerate | W / Up | GO (THRUST in flight) | Open hands |
-| Steer or bank | A/D or Left/Right | Arrows | Turn an imaginary wheel |
-| Brake / airbrake | Space | BRAKE / AIRBRAKE | Two fists |
-| Reverse | S / Down | REV | - |
-| Drift | Shift + steer | DRIFT + arrow | One fist |
-| Nitro | N | NITRO | Pinch with both hands |
-| Jump | J | JUMP | Hold both wrists low |
-| Fly / land | F | FLY / LAND | Hold both wrists high |
-| Climb / descend | U / O | CLIMB / DIVE | Raise / lower hands |
-| Pitch / roll | I/K, Q/E | NOSE (pitch up, in flight) | - |
-| Reset / pause | R / Escape | RESET / pause button | - |
+| Action           | Keyboard          | Touch                      | Two-hand camera mode    |
+| ---------------- | ----------------- | -------------------------- | ----------------------- |
+| Accelerate       | W / Up            | GO (THRUST in flight)      | Open hands              |
+| Steer or bank    | A/D or Left/Right | Arrows                     | Turn an imaginary wheel |
+| Brake / airbrake | Space             | BRAKE / AIRBRAKE           | Two fists               |
+| Reverse          | S / Down          | REV                        | -                       |
+| Drift            | Shift + steer     | DRIFT + arrow              | One fist                |
+| Nitro            | N                 | NITRO                      | Pinch with both hands   |
+| Jump             | J                 | JUMP                       | Hold both wrists low    |
+| Fly / land       | F                 | FLY / LAND                 | Hold both wrists high   |
+| Climb / descend  | U / O             | CLIMB / DIVE               | Raise / lower hands     |
+| Pitch / roll     | I/K, Q/E          | NOSE (pitch up, in flight) | -                       |
+| Reset / pause    | R / Escape        | RESET / pause button       | -                       |
 
 Open **CAMERA CONTROLS**, enable the camera, hold a comfortable neutral pose and calibrate. Body mode supports steering, accelerating, braking, climbing, descending, flying and landing. See [camera setup](docs/camera-controls.md).
 
